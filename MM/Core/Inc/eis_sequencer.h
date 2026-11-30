@@ -38,7 +38,7 @@
  *            selected BMs, 0 on the others) and cell k is swept with its own cell
  *            TLE9010. stackMask may hold cell k alone, e.g. to charge the cell
  *            through the rail during the sweep (each BM still switches CONNECT_Z
- *            off at >= 2 A). With further cells on the rail, part of the
+ *            off at >= RAIL_I_MAX). With further cells on the rail, part of the
  *            excitation current flows through the contacts into them. For ALL
  *            and ALLS every cell must be selected in stackMask (all cells of one
  *            job are measured with the same configuration), otherwise

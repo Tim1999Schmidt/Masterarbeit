@@ -47,12 +47,9 @@ void AdcReader_Init(void)
     (void)HAL_ADCEx_Calibration_Start(&hadc1);
 }
 
-uint32_t AdcReader_ReadBlocking(uint32_t adcChannel)
+static uint32_t ConvertOnce(void)
 {
     uint32_t value;
-
-    if (adcChannel != selectedChannel)
-        SelectOnly(adcChannel);
 
     (void)HAL_ADC_Start(&hadc1);
     (void)HAL_ADC_PollForConversion(&hadc1, HAL_MAX_DELAY);
@@ -60,4 +57,23 @@ uint32_t AdcReader_ReadBlocking(uint32_t adcChannel)
     (void)HAL_ADC_Stop(&hadc1);
 
     return value;
+}
+
+uint32_t AdcReader_ReadBlocking(uint32_t adcChannel)
+{
+    if (adcChannel != selectedChannel)
+    {
+        SelectOnly(adcChannel);
+        /* First conversion after a channel change is discarded: the sample-and-
+         * hold capacitor still carries the voltage of the previous channel, and
+         * its charge is shared with the filter capacitor of the new input
+         * (I_SENS_FILT / TEMP). Every 100 ms the current reading right after the
+         * temperature burst was falsified this way (single readings of up to
+         * ~0.3 A too high, seen in the GUI but not in the 100 ms log, which runs
+         * at a fixed phase to the temperature clock), and the current loop
+         * corrected the duty cycle on such a reading. Costs one conversion
+         * (~7 us) per channel change. */
+        (void)ConvertOnce();
+    }
+    return ConvertOnce();
 }

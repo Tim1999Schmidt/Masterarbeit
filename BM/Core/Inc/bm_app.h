@@ -49,7 +49,7 @@ typedef enum
  * (checked every 100 ms with each new current reading) and APP_ERR_OVERCURRENT
  * is latched. The limit is kept in RAM (I2C register RAIL_I_MAX, console
  * "imax"); after a reset it is APP_RAIL_CURRENT_DEFAULT_MA. */
-#define APP_RAIL_CURRENT_DEFAULT_MA  2000
+#define APP_RAIL_CURRENT_DEFAULT_MA  2500
 #define APP_RAIL_CURRENT_MIN_MA       100
 #define APP_RAIL_CURRENT_MAX_MA      2500   /* below the measuring range of ~ +-2.75 A (cell_meas.h) */
 

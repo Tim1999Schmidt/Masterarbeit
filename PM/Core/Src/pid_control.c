@@ -77,6 +77,18 @@ typedef char pwm_dither_steps_power_of_two[((PWM_DITHER_STEPS & (PWM_DITHER_STEP
  * by the temperature PID through the current request. */
 #define CURRENT_DEADBAND_A              0.006f
 
+/* Current blanking after a PWM pause of the temperature measurement
+ * (PidControl_OutputPause/Resume, every 100 ms). During the pause the low-side
+ * MOSFET is on and the Peltier current decays within ~50 us (L1 = 33 uH, ~2 Ohm,
+ * tau ~16 us). The current measurement follows through the 1 kHz filter after
+ * the INA186 (R6 10 kOhm / C9 15 nF, tau = 150 us) and needs ~0.75 ms (5 tau) to
+ * show the real current again after the pause. Readings within that time were
+ * up to the full current too low; whenever the 10 ms tick of the current loop
+ * hit such a reading it raised the duty cycle by up to ~10 % (current spikes,
+ * EIS disturbance, audible). For this time the last valid reading is kept.
+ * Tick based: 2 ticks = 1..2 ms. */
+#define CURRENT_BLANK_MS                2u
+
 /* Duty-cycle ceiling while running: the startup check finds the duty cycle
  * that drives currentLimit at the temperature difference of that moment.
  * Against a Seebeck voltage built up later (heating against an existing
@@ -143,6 +155,21 @@ typedef char pwm_dither_steps_power_of_two[((PWM_DITHER_STEPS & (PWM_DITHER_STEP
  * 25 -> 45 degC step stays the same (< 0.02 K). */
 #define PID_D_FILTER_TAU_S           3.0f
 #define PID_D_FILTER_COEF            ((1.0f / PID_FREQ_HZ) / (PID_D_FILTER_TAU_S + 1.0f / PID_FREQ_HZ))
+
+/* Low-pass of the whole controller output (P + I + D, first order, time constant
+ * PID_OUT_FILTER_TAU_S) before it becomes the current request. Each change of the
+ * current request is a change of the Peltier current, which the EIS measurement
+ * of the BMs sees; the P part passes the noise of the temperature reading on
+ * directly (~10 mA per PID cycle). Simulated (plant ~450 s, ~15 s dead time,
+ * confirmed by a logged 25 -> 35 degC step: ~12-15 s until the temperature
+ * rises): cycle-to-cycle change of the current ~15 -> ~1 mA, spread over minutes
+ * ~4-5x smaller, overshoot unchanged (< 0.02 K). Larger values add too much lag
+ * to the loop: from ~10 s on the temperature starts to oscillate if the dead
+ * time is longer than assumed. The anti-windup check below works on the
+ * unfiltered sum; the sum is clamped to the current limit before the filter. The
+ * "out" value of the console log is the filtered output. */
+#define PID_OUT_FILTER_TAU_S         5.0f
+#define PID_OUT_FILTER_COEF          ((1.0f / PID_FREQ_HZ) / (PID_OUT_FILTER_TAU_S + 1.0f / PID_FREQ_HZ))
 static float dWeight[ERR_HISTORY_LEN];
 
 /* ---- PID state ----------------------------------------------------------- */
@@ -185,6 +212,8 @@ static float dutyPerAmp = 0.0f;       /* duty cycle per ampere, measured by the 
 static float currentMaxDC = 0.0f;
 static float currentControl = 0.0f;
 static float measuredCurrent = 0.0f;
+static uint8_t  currentBlanked = 0u;     /* 1: readings invalid since a PWM pause, see CURRENT_BLANK_MS */
+static uint32_t pauseEndTick = 0u;
 static uint8_t currentUpdatedSettlingCycles = 0;
 static uint8_t relayActuatedCooldownCounter = 0;
 static uint32_t driverLastTick = 0;
@@ -402,7 +431,15 @@ static void ManualStep(void)
 
 static void DriverStep(void)
 {
-    measuredCurrent = CurrentSensor_Read();
+    {
+        /* read every time (keeps the saturation check current), but keep the
+         * last valid value while the reading still recovers from a PWM pause */
+        const float reading = CurrentSensor_Read();
+        if (currentBlanked && (HAL_GetTick() - pauseEndTick) >= CURRENT_BLANK_MS)
+            currentBlanked = 0u;
+        if (!currentBlanked)
+            measuredCurrent = reading;
+    }
 
     if (manualActive)
     {
@@ -744,7 +781,16 @@ static void PidStep(void)
         /* the integrator alone never asks for more than the current limit */
         if (I_val >  currentLimit) I_val =  currentLimit;
         if (I_val < -currentLimit) I_val = -currentLimit;
-        pidOut = P_val + I_val + D_val;
+        {
+            /* clamp to the current limit BEFORE the filter: far from the setpoint
+             * P + D are many times the limit, and a filtered unclamped sum would
+             * stay above the limit for several time constants after the sum has
+             * dropped - the braking would come too late (overshoot) */
+            float pidSum = P_val + I_val + D_val;
+            if (pidSum >  currentLimit) pidSum =  currentLimit;
+            if (pidSum < -currentLimit) pidSum = -currentLimit;
+            pidOut += PID_OUT_FILTER_COEF * (pidSum - pidOut);   /* see PID_OUT_FILTER_TAU_S */
+        }
 
         currentUpdatedSettlingCycles = (uint8_t)(CURRENT_UPDATE_COOLDOWN_MS / CURRENT_CYCLE_MS) + 1u;
         pidState = PID_STATE_WAIT;
@@ -795,11 +841,13 @@ void PidControl_PwmOutputInit(void)
 void PidControl_OutputPause(void)
 {
     PwmWriteFine(0u);                                /* output stage off, see PwmOff() */
+    currentBlanked = 1u;                             /* see CURRENT_BLANK_MS */
 }
 
 void PidControl_OutputResume(void)
 {
     PwmWriteFine(outputFineCounts);
+    pauseEndTick = HAL_GetTick();
 }
 
 void PidControl_Init(void)

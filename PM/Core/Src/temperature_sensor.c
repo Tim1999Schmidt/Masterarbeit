@@ -42,9 +42,20 @@
 /* The switching PWM shifts the PT1000 reading (~0.2 K lower while the
  * output stage switches than while it is off; seen as a jump each time the
  * duty cycle reaches 0). Every PT1000 reading is therefore taken with the
- * output stage briefly off: PWM pause, settle, ADC burst, PWM restored
- * (~3 ms of every 100 ms). The calibration readings are load-free anyway. */
-#define TEMP_PWM_PAUSE_SETTLE_MS    2u     /* 1..2 ms (tick based) */
+ * output stage briefly off: PWM pause, settle, ADC burst, PWM restored.
+ * The calibration readings are load-free anyway.
+ *
+ * The pause interrupts the Peltier current every 100 ms. With the former
+ * 1..2 ms settle time (tick based) plus the burst the gap was ~3 ms: a 10 Hz
+ * pulse train in the Peltier current whose spectrum reaches up to ~1 / 3 ms =
+ * 330 Hz - exactly the band in which the EIS measurements of the BMs were
+ * disturbed. The settle time is therefore given in microseconds now and only
+ * has to cover the switching disturbance in the front-end, not the decay of
+ * the load current. TUNING: if the reading under load is lower again than
+ * with the output stage off (compare t_pt with "duty" at a fixed duty cycle and
+ * at 0), increase TEMP_PWM_PAUSE_SETTLE_US. */
+#define TEMP_PWM_PAUSE_SETTLE_US  200u     /* settle time after the PWM pause, before the ADC burst */
+#define US_PER_S              1000000u
 
 #define TEMP_RELAY_HOLDOFF_MS     150u     /* no ADC reading this long after a relay pulse: the coil pulse
                                             * (50 ms) loads +5VA, which also supplies the front-end */
@@ -259,17 +270,32 @@ static void FinishCalibration(void)
     }
 }
 
+/* Busy wait in microseconds on the SysTick counter (counts down from LOAD at
+ * the core clock and wraps every 1 ms). */
+static void BusyWaitUs(uint32_t us)
+{
+    const uint32_t reload = SysTick->LOAD + 1u;
+    const uint32_t wanted = us * (SystemCoreClock / US_PER_S);
+    uint32_t last = SysTick->VAL;
+    uint32_t elapsed = 0u;
+
+    while (elapsed < wanted)
+    {
+        const uint32_t now = SysTick->VAL;
+        elapsed += (last >= now) ? (last - now) : (last + reload - now);
+        last = now;
+    }
+}
+
 /* One PT1000 reading: counts -> resistance -> temperature (+ trim). */
 static void MeasurePt1000(void)
 {
     float sum = 0.0f;
     uint8_t i;
     float raw;
-    uint32_t pauseStart;
 
-    PidControl_OutputPause();                    /* see TEMP_PWM_PAUSE_SETTLE_MS */
-    pauseStart = HAL_GetTick();
-    while ((HAL_GetTick() - pauseStart) < TEMP_PWM_PAUSE_SETTLE_MS) { }
+    PidControl_OutputPause();                    /* see TEMP_PWM_PAUSE_SETTLE_US */
+    BusyWaitUs(TEMP_PWM_PAUSE_SETTLE_US);
     raw = ReadAveragedCounts(TEMP_OVERSAMPLE);
     PidControl_OutputResume();
 

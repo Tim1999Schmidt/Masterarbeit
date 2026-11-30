@@ -162,7 +162,7 @@ static uint8_t InRailMask(uint8_t i)
  * take part, and only if their cell voltages are within
  * STACK_MAX_VOLTAGE_DIFF_MV of each other - connecting cells with a larger
  * difference would drive a high equalising current (each BM also switches
- * its CONNECT_Z off by itself at >= 2 A, see BM bm_app.c). */
+ * its CONNECT_Z off by itself at its rail current limit, see BM bm_app.c). */
 static void RailIdle(void)
 {
     uint16_t uMin = UINT16_MAX, uMax = 0u;

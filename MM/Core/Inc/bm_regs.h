@@ -92,7 +92,7 @@
 #define BM_MEAS_TIME_DEFAULT 1u       /* 50 ms */
 #define BM_PROGRESS_IDLE     0xFFu
 #define BM_NUM_EIS_WITH_STACK 2u
-#define BM_RAIL_I_MAX_DEFAULT_MA 2000u   /* RAIL_I_MAX after a reset of the BM */
+#define BM_RAIL_I_MAX_DEFAULT_MA 2500u   /* RAIL_I_MAX after a reset of the BM */
 #define BM_RAIL_I_MAX_MIN_MA      100u
 #define BM_RAIL_I_MAX_MAX_MA     2500u   /* below the measuring range of the BM (~ +-2.75 A) */
 

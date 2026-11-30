@@ -61,7 +61,7 @@
  *   0x1D  RES_RE       RO  int32   real part in uOhm
  *   0x21  RES_IM       RO  int32   imaginary part in uOhm
  *   0x25  RAIL_I_MAX   RW  uint16  rail current limit in mA (magnitude, charging and
- *                                  discharging) 100..2500, RAM only, 2000 after reset;
+ *                                  discharging) 100..2500, RAM only, 2500 after reset;
  *                                  other values are ignored (the register keeps the limit
  *                                  in effect). Both bytes in one write.
  *

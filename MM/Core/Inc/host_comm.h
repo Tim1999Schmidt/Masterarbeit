@@ -54,7 +54,7 @@
  *   PMGAIN;<pm>;<kp>;<ki>;<kd>    gains x1000
  *   (<pm> = 0 means all PMs)
  * ---- BM -------------------------------------------------------------------
- *   BMIMAX;<bm>;<mA>              rail current limit 100..2500 mA (BM default 2000), checked
+ *   BMIMAX;<bm>;<mA>              rail current limit 100..2500 mA (BM default 2500), checked
  *                                 in both directions (charging and discharging): at
  *                                 |I| >= limit with CONNECT_Z on the BM switches CONNECT_Z off
  *                                 (error 9). Also during an EIS job. Kept by the MM (RAM) and
