@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 575" width="1920" height="575" font-family="Arial, Helvetica, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1920" height="575" fill="#fff"/>
+<rect x="95" y="95" width="775" height="278" rx="6" fill="none" stroke="#8A8A8A" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="103" y="88" text-anchor="start" font-size="13" fill="#666666" font-weight="bold"><tspan>Temperaturregler (PID, alle 100 ms)</tspan></text>
+<text x="28" y="220" text-anchor="start" font-size="15" fill="#000000" font-style="italic"><tspan>T</tspan><tspan font-size="10.8" dy="3">soll</tspan></text>
+<text x="28" y="252" text-anchor="start" font-size="12" fill="#444444"><tspan>Sollwert</tspan></text>
+<polyline points="28.00,230.00 102.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="112.00,230.00 102.00,235.00 102.00,225.00" fill="#000000" stroke="none"/>
+<circle cx="125" cy="230" r="13" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="103" y="218" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>+</tspan></text>
+<text x="113" y="263" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>−</tspan></text>
+<polyline points="138.00,230.00 175.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="175" cy="230" r="3.5" fill="#000000" stroke="none"/>
+<text x="155" y="220" text-anchor="middle" font-size="15" fill="#000000" font-style="italic"><tspan>e</tspan></text>
+<polyline points="175.00,140.00 175.00,320.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="175.00,140.00 190.00,140.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="200.00,140.00 190.00,145.00 190.00,135.00" fill="#000000" stroke="none"/>
+<polyline points="175.00,230.00 190.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="200.00,230.00 190.00,235.00 190.00,225.00" fill="#000000" stroke="none"/>
+<polyline points="175.00,320.00 190.00,320.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="200.00,320.00 190.00,325.00 190.00,315.00" fill="#000000" stroke="none"/>
+<rect x="200" y="110.0" width="120" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="260.0" y="136" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>P-Anteil</tspan></text>
+<text x="260.0" y="155" text-anchor="middle" font-size="12" fill="#444444"><tspan>K</tspan><tspan font-size="8.6" dy="3">P</tspan><tspan dy="-3"> = 1 A/K</tspan></text>
+<rect x="200" y="200.0" width="120" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="260.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>I-Anteil</tspan></text>
+<text x="260.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>K</tspan><tspan font-size="8.6" dy="3">I</tspan><tspan dy="-3"> = 0,015 A/(K·s)</tspan></text>
+<rect x="200" y="290.0" width="120" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="260.0" y="316" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>D-Anteil</tspan></text>
+<text x="260.0" y="335" text-anchor="middle" font-size="12" fill="#444444"><tspan>K</tspan><tspan font-size="8.6" dy="3">D</tspan><tspan dy="-3"> = 5 A·s/K</tspan></text>
+<polyline points="320.00,320.00 340.00,320.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="350.00,320.00 340.00,325.00 340.00,315.00" fill="#000000" stroke="none"/>
+<rect x="350" y="290.0" width="130" height="60" rx="6" fill="#FFF4DC" stroke="#000000" stroke-width="1.6"/>
+<text x="415.0" y="316" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>D-Filter</tspan></text>
+<text x="415.0" y="335" text-anchor="middle" font-size="12" fill="#444444"><tspan>PT1, τ = 3 s</tspan></text>
+<polyline points="320.00,140.00 545.00,140.00 545.00,207.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="545.00,217.00 540.00,207.00 550.00,207.00" fill="#000000" stroke="none"/>
+<polyline points="320.00,230.00 522.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="532.00,230.00 522.00,235.00 522.00,225.00" fill="#000000" stroke="none"/>
+<polyline points="480.00,320.00 545.00,320.00 545.00,253.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="545.00,243.00 550.00,253.00 540.00,253.00" fill="#000000" stroke="none"/>
+<circle cx="545" cy="230" r="13" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="554" y="213" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>+</tspan></text>
+<text x="525" y="224" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>+</tspan></text>
+<text x="554" y="259" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>+</tspan></text>
+<polyline points="558.00,230.00 575.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="585.00,230.00 575.00,235.00 575.00,225.00" fill="#000000" stroke="none"/>
+<rect x="585" y="200.0" width="120" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="645.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Begrenzung</tspan></text>
+<text x="645.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>|I</tspan><tspan font-size="8.6" dy="3">soll</tspan><tspan dy="-3">| ≤ I</tspan><tspan font-size="8.6" dy="3">max</tspan><tspan dy="-3"> = 3 A</tspan></text>
+<polyline points="705.00,230.00 725.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="735.00,230.00 725.00,235.00 725.00,225.00" fill="#000000" stroke="none"/>
+<rect x="735" y="200.0" width="120" height="60" rx="6" fill="#FFF4DC" stroke="#000000" stroke-width="1.6"/>
+<text x="795.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Ausgangsfilter</tspan></text>
+<text x="795.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>PT1, τ = 5 s</tspan></text>
+<polyline points="855.00,230.00 855.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polyline points="855.00,230.00 895.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="895" cy="230" r="3.5" fill="#000000" stroke="none"/>
+<text x="903" y="150" text-anchor="start" font-size="15" fill="#000000" font-style="italic"><tspan>I</tspan><tspan font-size="10.8" dy="3">soll</tspan></text>
+<polyline points="895.00,230.00 895.00,72.00 1415.00,72.00" fill="none" stroke="#777777" stroke-width="1.4" stroke-dasharray="6 4"/>
+<rect x="1415" y="45" width="280" height="54" rx="6" fill="#F4F4F4" stroke="#000000" stroke-width="1.6"/>
+<text x="1555" y="66" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Richtungslogik / Relais K1</tspan></text>
+<text x="1555" y="85" text-anchor="middle" font-size="12" fill="#444444"><tspan>Vorzeichen von I</tspan><tspan font-size="8.6" dy="3">soll</tspan><tspan dy="-3"> → Heizen/Kühlen</tspan></text>
+<polyline points="1555.00,99.00 1555.00,190.00" fill="none" stroke="#777777" stroke-width="1.4" stroke-dasharray="6 4"/>
+<polygon points="1555.00,200.00 1550.00,190.00 1560.00,190.00" fill="#777777" stroke="none"/>
+<rect x="935" y="180" width="355" height="100" rx="6" fill="none" stroke="#8A8A8A" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="943" y="173" text-anchor="start" font-size="13" fill="#666666" font-weight="bold"><tspan>Stromregler (alle 10 ms)</tspan></text>
+<polyline points="895.00,230.00 937.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="947.00,230.00 937.00,235.00 937.00,225.00" fill="#000000" stroke="none"/>
+<text x="915" y="220" text-anchor="middle" font-size="15" fill="#000000" font-style="italic"><tspan>|I</tspan><tspan font-size="10.8" dy="3">soll</tspan><tspan dy="-3">|</tspan></text>
+<circle cx="960" cy="230" r="13" fill="#FFFFFF" stroke="#000000" stroke-width="1.6"/>
+<text x="940" y="224" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>+</tspan></text>
+<text x="942" y="262" text-anchor="middle" font-size="16" fill="#000000" font-weight="bold"><tspan>−</tspan></text>
+<polyline points="973.00,230.00 985.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="995.00,230.00 985.00,235.00 985.00,225.00" fill="#000000" stroke="none"/>
+<text x="984" y="220" text-anchor="middle" font-size="15" fill="#000000" font-style="italic"><tspan>e</tspan><tspan font-size="10.8" dy="3">I</tspan></text>
+<rect x="995" y="200.0" width="110" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="1050.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Totband</tspan></text>
+<text x="1050.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>±6 mA</tspan></text>
+<polyline points="1105.00,230.00 1135.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="1145.00,230.00 1135.00,235.00 1135.00,225.00" fill="#000000" stroke="none"/>
+<rect x="1145" y="200.0" width="130" height="60" rx="6" fill="#EAF1FB" stroke="#000000" stroke-width="1.6"/>
+<text x="1210.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Stromregler</tspan></text>
+<text x="1210.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>integrierend</tspan></text>
+<polyline points="1275.00,230.00 1305.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="1315.00,230.00 1305.00,235.00 1305.00,225.00" fill="#000000" stroke="none"/>
+<text x="1295" y="220" text-anchor="middle" font-size="15" fill="#000000" font-style="italic"><tspan>d</tspan></text>
+<rect x="1315" y="200.0" width="130" height="60" rx="6" fill="#F4F4F4" stroke="#000000" stroke-width="1.6"/>
+<text x="1380.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>PWM</tspan></text>
+<text x="1380.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>480 kHz, Dithering ×16</tspan></text>
+<polyline points="1445.00,230.00 1475.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="1485.00,230.00 1475.00,235.00 1475.00,225.00" fill="#000000" stroke="none"/>
+<rect x="1485" y="200.0" width="140" height="60" rx="6" fill="#F4F4F4" stroke="#000000" stroke-width="1.6"/>
+<text x="1555.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Endstufe</tspan></text>
+<text x="1555.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>Halbbrücke + LC-Filter</tspan></text>
+<polyline points="1625.00,230.00 1645.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="1645" cy="230" r="3.5" fill="#000000" stroke="none"/>
+<text x="1647" y="220" text-anchor="start" font-size="15" fill="#000000" font-style="italic"><tspan>I</tspan></text>
+<polyline points="1645.00,230.00 1655.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="1665.00,230.00 1655.00,235.00 1655.00,225.00" fill="#000000" stroke="none"/>
+<rect x="1665" y="200.0" width="150" height="60" rx="6" fill="#E8F5E9" stroke="#000000" stroke-width="1.6"/>
+<text x="1740.0" y="226" text-anchor="middle" font-size="15" fill="#000000" font-weight="bold"><tspan>Regelstrecke</tspan></text>
+<text x="1740.0" y="245" text-anchor="middle" font-size="12" fill="#444444"><tspan>Peltier → Platte → Zelle</tspan></text>
+<polyline points="1815.00,230.00 1850.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<circle cx="1850" cy="230" r="3.5" fill="#000000" stroke="none"/>
+<polyline points="1850.00,230.00 1900.00,230.00" fill="none" stroke="#000000" stroke-width="1.6"/>
+<polygon points="1910.00,230.00 1900.00,235.00 1900.00,225.00" fill="#000000" stroke="none"/>
+<text x="1910" y="218" text-anchor="end" font-size="15" fill="#000000" font-style="italic"><tspan>T</tspan></text>
+<text x="1910" y="252" text-anchor="end" font-size="12" fill="#444444"><tspan>Regelgröße</tspan></text>
+<polyline points="1645.00,230.00 1645.00,395.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polyline points="1645.00,395.00 1600.00,395.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polygon points="1590.00,395.00 1600.00,390.00 1600.00,400.00" fill="#1F5FBF" stroke="none"/>
+<rect x="1210" y="367" width="380" height="56" rx="6" fill="#FFFFFF" stroke="#1F5FBF" stroke-width="1.6"/>
+<text x="1400" y="391" text-anchor="middle" font-size="15" fill="#1F5FBF" font-weight="bold"><tspan>Strommessung</tspan></text>
+<text x="1400" y="410" text-anchor="middle" font-size="12" fill="#444444"><tspan>Shunt 2 mΩ · INA186 · RC 1 kHz · ADC · Blanking nach Messpause</tspan></text>
+<polyline points="1210.00,395.00 960.00,395.00 960.00,253.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polygon points="960.00,243.00 965.00,253.00 955.00,253.00" fill="#1F5FBF" stroke="none"/>
+<text x="968" y="385" text-anchor="start" font-size="15" fill="#000000" font-style="italic"><tspan>I</tspan><tspan font-size="10.8" dy="3">ist</tspan></text>
+<polyline points="1850.00,230.00 1850.00,490.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polyline points="1850.00,490.00 1660.00,490.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polygon points="1650.00,490.00 1660.00,485.00 1660.00,495.00" fill="#1F5FBF" stroke="none"/>
+<rect x="1210" y="462" width="440" height="56" rx="6" fill="#FFFFFF" stroke="#1F5FBF" stroke-width="1.6"/>
+<text x="1430" y="486" text-anchor="middle" font-size="15" fill="#1F5FBF" font-weight="bold"><tspan>Temperaturmessung</tspan></text>
+<text x="1430" y="505" text-anchor="middle" font-size="12" fill="#444444"><tspan>PT1000 · ADC (PWM-Pause 0,35 ms) · 2-Punkt-Kalibrierung · Mittelwert 1 s</tspan></text>
+<polyline points="1210.00,490.00 125.00,490.00 125.00,253.00" fill="none" stroke="#1F5FBF" stroke-width="1.6"/>
+<polygon points="125.00,243.00 130.00,253.00 120.00,253.00" fill="#1F5FBF" stroke="none"/>
+<text x="133" y="480" text-anchor="start" font-size="15" fill="#000000" font-style="italic"><tspan>T</tspan><tspan font-size="10.8" dy="3">ist</tspan></text>
+<text x="133" y="510" text-anchor="start" font-size="12" fill="#444444"><tspan>Istwert</tspan></text>
+<text x="28" y="552" text-anchor="start" font-size="12" fill="#555555" font-style="italic"><tspan>I-Anteil integriert nur innerhalb ±1 K um den Sollwert oder wenn sich die Temperatur kaum noch ändert (&lt; 0,2 K/min), mit Anti-Windup.  Reglerparameter = Standardwerte, über MM/GUI änderbar.  Istwert alternativ: Tab-Sensor des BM (über das MM).</tspan></text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxMGE2YWNlMS00NmMyLTRiNzktYmFlMi0xYzMwOGFiZGM1ZDEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaDf1OMWM88Wd4gynWGuZGrMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiNTA0ZmNiYy1lZjU3LTQ4ZDktYTAyNS01Yzg4ZDAxOGQyMDNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNodAExvpmu8/G6yLC7fA1XrwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggvo2r8iXHIGOWJbk9+WOsvr7icZA57cp7uTJTiaU9y72kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEGPjAPgbCua6xmyjCKXK6wAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJpwivbBlJIbmK+U6vKEOX9fOxm0VRoHMjZn4FXRcUU2ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTnaZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjEwYTZhY2UxLTQ2YzItNGI3OS1iYWUyLTFjMzA4YWJkYzVkMS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmM1YWQ1MzFmLTE4MWItNGZmNy1hNjMyLTY3ZGI0Y2RmNWViZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC+javyJccgY5YluT35Y6y+vuJxkDntynu5MlOJpT3LvaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg98yb0Bgo5iPvbG2v6iuSDCXI9zZjP9EmGks/qd75MTGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggsIK/wr6M6xY2EKPmP6do08Qg/RUFvMM+PnOVRLC8qdR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQI4bxyQpSgLlZ1QFVDffqAvvgt//b1fI55pN6lbr8PphlhHM+7ChxxTfekpvJ/FLURaVbYydc4Q8XwVFKWbG5SA=</c2pa:manifest></metadata></svg>

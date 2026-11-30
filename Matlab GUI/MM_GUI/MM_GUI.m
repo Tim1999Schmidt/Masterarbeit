@@ -162,7 +162,7 @@ function MM_GUI()
     COLOR_STATE_OFFLINE  = [0.85 0.85 0.85];
     COLOR_NO_BOARD       = [0.93 0.93 0.93];   % Zelle ohne BM bzw. PM
     % Ueberstromgrenze an der Rail je BM (Betrag, Laden und Entladen; BMIMAX, nur im RAM des BM)
-    RAIL_LIMIT_DEFAULT_A = 2.0;        % Standard des BM nach Reset
+    RAIL_LIMIT_DEFAULT_A = 2.5;        % Standard des BM nach Reset
     RAIL_LIMIT_MIN_A     = 0.1;
     RAIL_LIMIT_MAX_A     = 2.5;        % unter dem Messbereich des BM (ca. +-2,75 A)
     RAIL_LIMIT_RESEND_S  = 3;          % BM meldet einen anderen Wert: fruehestens nach dieser Zeit erneut senden
