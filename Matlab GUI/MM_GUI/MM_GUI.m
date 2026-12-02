@@ -21,14 +21,20 @@ function MM_GUI()
 %   - Betriebsart (Umschalter oben rechts im Verbindungsfeld):
 %       Manuell   : Temperaturregelung und EIS-Messung von Hand (wie bisher)
 %       Automatik : Schrittliste mit den Schritttypen Temperatur (Sollwerte je Zelle, weiter
-%                   erst, wenn alle temperierten Zellen die Haltezeit lang innerhalb der
-%                   Toleranz liegen, Standard: < 0,5 K fuer 5 min), Wartezeit, EIS-Messung
+%                   erst, wenn die Temperatur aller temperierten Zellen stabil ist: Standard
+%                   Aenderung < 0,1 K in 10 min; alternativ Abweichung vom Sollwert < Toleranz
+%                   fuer die Haltezeit), Wartezeit, EIS-Messung
 %                   (Ziel je Schritt, Einstellungen aus dem EIS-Panel) und Wiederholen (Block
 %                   frueherer Schritte n-mal). Am Ende und bei Abbruch werden die temperierten
 %                   Zellen auf 25 degC temperiert, erst dann wird die Regelung ausgeschaltet.
 %                   Schrittliste als Tabelle oder Text einstellbar; alte Temperaturprofile werden
 %                   beim Laden umgewandelt.
-%   - Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden, n-mal oder bis Abbruch
+%   - Vorlaufmessung (Haken im EIS-Panel, Standard an): direkt vor jeder Messung eines Ziels ein
+%     voller Sweep (alle Frequenzen, Mittelung 1, 50 ms, Amplitude/Signalform wie die Messung),
+%     damit sich der Arbeitspunkt der Zelle (Gleichanteil der Anregung) einstellt; die Daten
+%     landen im Unterordner <Dateiname>_Vorlauf des Messauftrags
+%   - Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden, n-mal oder bis Abbruch;
+%     Intervall 0 min = Dauermessung (naechste Messung direkt im Anschluss)
 %
 % Protokoll: siehe MM/Core/Inc/host_comm.h
 %
@@ -74,6 +80,14 @@ function MM_GUI()
     CELL_MODE_ALONE           = 0;      % Standard: Zelle vom Stack getrennt
     CELL_MODE_ON_RAIL         = 1;
     CELL_RAIL_TEXT            = 'Stackkonfiguration für Einzelzellmessung übernehmen';
+    % Vorlaufmessung (MM-Firmware: EIS-Feld <precond>, Meldungen PREPROG / PRERES / PREEND)
+    PRECOND_TEXT              = 'Vorlaufmessung';
+    PRECOND_DEFAULT           = 1;      % Haken standardmaessig gesetzt
+    PRECOND_F_START           = 0;      % voller Sweep (wie EIS_PRECOND_* in eis_sequencer.h)
+    PRECOND_F_STOP            = 51;
+    PRECOND_AVERAGES          = 1;
+    PRECOND_MEAS_TIME_ITEM    = 2;      % 50 ms (Listeneintrag von MEAS_TIME_TEXT)
+    PRECOND_SUBFOLDER_SUFFIX  = 'Vorlauf';   % Unterordner <Dateiname>_Vorlauf im Ordner des Auftrags
     CELL_RAIL_LABEL           = 'an Rail';   % Zusatz in Log, Legende und Messobjekt
     EISBEGIN_FIELD_ON_RAIL    = 10;     % EISBEGIN;target;...;stackMask;onRail
     % Automatik (Schrittliste: Temperatur, Wartezeit, EIS-Messung, Wiederholen)
@@ -81,6 +95,18 @@ function MM_GUI()
     MODE_AUTO_TEXT            = 'Automatik';
     AUTO_TOL_DEFAULT_K        = 0.5;    % zulaessige Abweichung von der Solltemperatur
     AUTO_HOLD_DEFAULT_MIN     = 5;      % so lange muessen alle Zellen ohne Unterbrechung in der Toleranz liegen
+    % Stabilitaetsbedingung eines Temperaturschritts: Aenderung im Zeitfenster (Standard) oder
+    % Abweichung vom Sollwert. Die Aenderung eignet sich fuer den Tab-Sensor, der bei grossem
+    % Abstand zur Raumtemperatur deutlich vom Sollwert abweicht (thermische Kopplung ueber die
+    % Force-Leitung), aber trotzdem einen stationaeren Wert erreicht.
+    AUTO_STABLE_TEXT          = {'Änderung kleiner als', 'Abweichung kleiner als'};
+    AUTO_STABLE_RATE          = 1;      % Listeneintrag: max - min der Temperatur im Zeitfenster < Grenze
+    AUTO_STABLE_DEVIATION     = 2;      % Listeneintrag: |T - T Soll| die Haltezeit lang < Toleranz
+    AUTO_STABLE_UNIT_TEXT     = {'K in', 'K für'};
+    AUTO_RATE_DEFAULT_K       = 0.1;    % zulaessige Aenderung (max - min) im Zeitfenster
+    AUTO_RATE_WINDOW_DEFAULT_MIN = 10;  % Zeitfenster der Aenderung
+    AUTO_RATE_COVER_TOL_S     = 2;      % Zeitfenster gilt als abgedeckt, wenn die Daten bis auf diese Luecke reichen
+    AUTO_RETURN_TOL_K         = 0.5;    % Rueckkehr auf AUTO_END_TEMP_DEGC: zulaessige Abweichung der PM-Regelgroesse
     AUTO_TICK_S               = 1;      % Pruefintervall der Ablaufsteuerung (= Statusabfrage)
     AUTO_DATA_MAX_AGE_S       = 5;      % aeltere Statuswerte gelten als ungueltig (Board antwortet nicht)
     AUTO_EIS_START_TIMEOUT_S  = 15;     % EIS-Befehl ohne EISBEGIN- oder ERR-Antwort -> Messfehler
@@ -107,6 +133,7 @@ function MM_GUI()
     % Intervallmessung (nur Manuell)
     INTERVAL_DEFAULT_MIN      = 10;
     INTERVAL_COUNT_ENDLESS    = 0;      % Anzahl 0 = bis "Abbrechen"
+    INTERVAL_CONTINUOUS_MIN   = 0;      % Intervall 0 min = Dauermessung (naechste Messung direkt im Anschluss)
     INTERVAL_TICK_S           = 1;
     AUTO_ANSWER_REPEAT        = 'Wiederholen';
     AUTO_ANSWER_ABORT         = 'Automatik abbrechen';
@@ -133,7 +160,7 @@ function MM_GUI()
         'bmAddr',  'Adresse';
         'bmState', 'Zustand';
         'u',       'Spannung [mV]';
-        'i',       'Strom [mA]';
+        'i',       'DC-Strom [mA]';     % BM: Mittelwert ueber 2 s (EIS-Anregung herausgemittelt)
         'tTab',    'T Tab [°C]';
         'eis',     'EIS-Chips';
         'conz',    'CONNECT_Z';
@@ -325,17 +352,27 @@ function MM_GUI()
         'Position', [0.01 0.68 0.18 0.26], 'Callback', @(~, ~) openProfileEditor());
     hAutoSummary = uicontrol(pAuto, 'Style', 'text', 'String', 'keine Schrittliste', 'Units', 'normalized', ...
         'Position', [0.20 0.68 0.79 0.22], 'HorizontalAlignment', 'left');
-    uicontrol(pAuto, 'Style', 'text', 'String', 'Toleranz [K]:', 'Units', 'normalized', 'Position', [0.01 0.38 0.11 0.22], 'HorizontalAlignment', 'left');
-    hAutoTol = uicontrol(pAuto, 'Style', 'edit', 'String', num2str(AUTO_TOL_DEFAULT_K), 'Units', 'normalized', ...
-        'Position', [0.12 0.39 0.07 0.25], 'TooltipString', 'zulässige Abweichung |T - T Soll| jeder Zelle');
-    uicontrol(pAuto, 'Style', 'text', 'String', 'Haltezeit [min]:', 'Units', 'normalized', 'Position', [0.21 0.38 0.13 0.22], 'HorizontalAlignment', 'left');
-    hAutoHold = uicontrol(pAuto, 'Style', 'edit', 'String', num2str(AUTO_HOLD_DEFAULT_MIN), 'Units', 'normalized', ...
-        'Position', [0.34 0.39 0.07 0.25], 'TooltipString', 'so lange müssen alle Zellen ohne Unterbrechung innerhalb der Toleranz liegen');
-    uicontrol(pAuto, 'Style', 'text', 'String', 'Kriterium:', 'Units', 'normalized', 'Position', [0.43 0.38 0.09 0.22], 'HorizontalAlignment', 'left');
+    % Stabilitaetsbedingung: "Aenderung kleiner als <K> K in <min> min" bzw.
+    % "Abweichung kleiner als <K> K fuer <min> min", dazu der ausgewertete Sensor
+    hAutoStable = uicontrol(pAuto, 'Style', 'popupmenu', 'String', AUTO_STABLE_TEXT, 'Value', AUTO_STABLE_RATE, ...
+        'Units', 'normalized', 'Position', [0.01 0.39 0.17 0.25], 'Callback', @(~, ~) onAutoStableChanged(), ...
+        'TooltipString', sprintf(['Wann ein Temperaturschritt als erreicht gilt:\n' ...
+                                  'Änderung: die Temperatur jeder temperierten Zelle schwankt im Zeitfenster\n' ...
+                                  'um weniger als die Grenze (max - min), z. B. < 0,1 K in 10 min.\n' ...
+                                  'Abweichung: |T - T Soll| jeder Zelle liegt die Haltezeit lang\n' ...
+                                  'ohne Unterbrechung unter der Toleranz.']));
+    hAutoTol = uicontrol(pAuto, 'Style', 'edit', 'String', num2str(AUTO_RATE_DEFAULT_K), 'Units', 'normalized', ...
+        'Position', [0.19 0.39 0.06 0.25]);
+    hAutoTolUnit = uicontrol(pAuto, 'Style', 'text', 'String', AUTO_STABLE_UNIT_TEXT{AUTO_STABLE_RATE}, 'Units', 'normalized', ...
+        'Position', [0.255 0.38 0.055 0.22], 'HorizontalAlignment', 'left');
+    hAutoHold = uicontrol(pAuto, 'Style', 'edit', 'String', num2str(AUTO_RATE_WINDOW_DEFAULT_MIN), 'Units', 'normalized', ...
+        'Position', [0.31 0.39 0.06 0.25]);
+    uicontrol(pAuto, 'Style', 'text', 'String', 'min, Sensor:', 'Units', 'normalized', 'Position', [0.375 0.38 0.11 0.22], 'HorizontalAlignment', 'left');
     hAutoCrit = uicontrol(pAuto, 'Style', 'popupmenu', 'String', AUTO_CRITERION_TEXT, 'Value', AUTO_CRITERION_TAB, ...
-        'Units', 'normalized', 'Position', [0.52 0.39 0.22 0.25], 'TooltipString', ...
-        sprintf(['Welche Temperatur mit dem Sollwert verglichen wird:\n' ...
+        'Units', 'normalized', 'Position', [0.49 0.39 0.25 0.25], 'TooltipString', ...
+        sprintf(['Welche Temperatur für die Stabilitätsbedingung ausgewertet wird:\n' ...
                  'T Tab = Sensor am Zellableiter (BM), T Ist = Regelgröße des PM']));
+    setAutoStableTooltips();
     hAutoHint = uicontrol(pAuto, 'Style', 'text', 'String', 'Temperiert: -', 'Units', 'normalized', ...
         'Position', [0.76 0.38 0.23 0.22], 'HorizontalAlignment', 'left', 'ForegroundColor', [0.4 0.4 0.4], ...
         'TooltipString', sprintf(['Zellen mit einer Vorgabe in einem Temperaturschritt.\n' ...
@@ -378,6 +415,14 @@ function MM_GUI()
         'Units', 'normalized', 'Position', [0.56 0.47 0.2 0.11], 'TooltipString', ...
         sprintf(['Messdauer je Einzelmessung und Frequenz.\nUnterhalb von ca. 60 Hz verlängert der TLE9010 ' ...
                  'die Messung automatisch auf mindestens 3 Perioden.\nDie Datenblatt-Genauigkeit gilt ab 50 ms.']));
+    hPrecond = uicontrol(pEis, 'Style', 'checkbox', 'String', PRECOND_TEXT, 'Value', PRECOND_DEFAULT, ...
+        'Units', 'normalized', 'Position', [0.77 0.48 0.22 0.09], 'TooltipString', ...
+        sprintf(['Direkt vor der Messung jedes Ziels (Zelle bzw. Stack) läuft in derselben\n' ...
+                 'Schaltkonfiguration ein voller Sweep über alle Frequenzen (Mittelung 1, 50 ms,\n' ...
+                 'Amplitude und Signalform wie die Messung). Der Gleichanteil der Anregung stellt\n' ...
+                 'den Arbeitspunkt der Zelle ein (sonst ist die erste Messung nach einer Pause\n' ...
+                 'im ohmschen Anteil ca. 0,8 %% niedriger). Die Vorlaufdaten werden im Unterordner\n' ...
+                 '<Dateiname>_Vorlauf des Messauftrags gespeichert. Benötigt MM-Firmware mit Vorlauf.']));
     hCellRail = uicontrol(pEis, 'Style', 'checkbox', 'String', CELL_RAIL_TEXT, 'Value', 0, ...
         'Units', 'normalized', 'Position', [0.45 0.37 0.54 0.09], 'TooltipString', ...
         sprintf(['Testmodus, nur im Modus Manuell:\n' ...
@@ -399,9 +444,11 @@ function MM_GUI()
         'Position', [0.45 0.145 0.13 0.07], 'TooltipString', ...
         sprintf(['Nur im Modus Manuell: "Messung starten" misst wiederholt in festen Zeitabständen\n' ...
                  '(von Start zu Start; dauert eine Messung länger, folgt die nächste direkt danach).\n' ...
-                 'Alle Messungen landen in einem Ordner <Dateiname>_Intervall_<Zeit>. "Abbrechen" beendet die Reihe.']));
+                 'Intervall 0 min = Dauermessung: die nächste Messung startet direkt nach der vorigen.\n' ...
+                 'Alle Messungen landen in einem Ordner <Dateiname>_Intervall_<Zeit> bzw. _Dauermessung_<Zeit>.\n' ...
+                 '"Abbrechen" beendet die Reihe.']));
     hIntMin = uicontrol(pEis, 'Style', 'edit', 'String', num2str(INTERVAL_DEFAULT_MIN), 'Units', 'normalized', ...
-        'Position', [0.58 0.145 0.06 0.07], 'TooltipString', 'Intervall in Minuten');
+        'Position', [0.58 0.145 0.06 0.07], 'TooltipString', 'Intervall in Minuten, 0 = Dauermessung');
     uicontrol(pEis, 'Style', 'text', 'String', 'min, Anzahl:', 'Units', 'normalized', ...
         'Position', [0.645 0.145 0.10 0.06], 'HorizontalAlignment', 'left');
     hIntCount = uicontrol(pEis, 'Style', 'edit', 'String', num2str(INTERVAL_COUNT_ENDLESS), 'Units', 'normalized', ...
@@ -424,13 +471,13 @@ function MM_GUI()
     % waehrend der Automatik gesperrt: alles, was den laufenden Ablauf veraendern wuerde
     autoLockHandles = [hModeManual, hModeAuto, hBmAddr, hPmAddr, hListApply, hListSave, hScan, ...
                        hTarget, hFstart, hFstop, hAmp, hWave, hAvg, hMeasTime, hFolder, hFolderBtn, ...
-                       hFilename, hComment, hAutoTol, hAutoHold, hAutoCrit];
+                       hFilename, hComment, hPrecond, hAutoStable, hAutoTol, hAutoHold, hAutoCrit];
     autoTimer = timer('ExecutionMode', 'fixedSpacing', 'Period', AUTO_TICK_S, 'BusyMode', 'drop', ...
                       'TimerFcn', @(~, ~) autoTick());
     % waehrend einer Intervallmessung gesperrt: Einstellungen der Messreihe und die Betriebsart
     intervalLockHandles = [hModeManual, hModeAuto, hBmAddr, hPmAddr, hListApply, hListSave, hScan, ...
                            hTarget, hFstart, hFstop, hAmp, hWave, hAvg, hMeasTime, hFolder, hFolderBtn, ...
-                           hFilename, hComment, hCellRail, hIntEnable, hIntMin, hIntCount];
+                           hFilename, hComment, hPrecond, hCellRail, hIntEnable, hIntMin, hIntCount];
     intervalTimer = timer('ExecutionMode', 'fixedSpacing', 'Period', INTERVAL_TICK_S, 'BusyMode', 'drop', ...
                           'TimerFcn', @(~, ~) intervalTick());
 
@@ -504,7 +551,7 @@ function MM_GUI()
     end
 
     function disconnect()
-        intervalFinish(sprintf('Intervallmessung beendet (Verbindung getrennt) nach %d Messung(en)', ...
+        intervalFinish(sprintf('%s beendet (Verbindung getrennt) nach %d Messung(en)', intervalSeriesText(), ...
                                intervalDoneCount()));
         if ~isempty(statTimer) && isvalid(statTimer)
             stop(statTimer);
@@ -587,6 +634,9 @@ function MM_GUI()
                 case "EISBEGIN", onEisBegin(f);
                 case "EISCELL",  onEisCell(f);
                 case "PROG",     onEisProgress(f);
+                case "PREPROG",  onPrecondProgress(f);
+                case "PRERES",   onPrecondResult(f);
+                case "PREEND",   onPrecondEnd(f);
                 case "RES",      onEisResult(f);
                 case "EISEND",   onEisEnd(f);
                 case "EISDONE",  onEisDone(f);
@@ -1183,6 +1233,7 @@ function MM_GUI()
             end
             job.cellMode = CELL_MODE_ON_RAIL;
         end
+        job.precond = get(hPrecond, 'Value');
         info = struct();
         info.folder    = get(hFolder, 'String');
         info.baseName  = regexprep(get(hFilename, 'String'), '[^\w\-]', '_');
@@ -1195,14 +1246,15 @@ function MM_GUI()
                                 'averages', job.averages, ...
                                 'measTime', MEAS_TIME_TEXT{job.timeIndex + 1}, ...
                                 'stackCells', strjoin(arrayfun(@num2str, selected, 'UniformOutput', false), ', '), ...
-                                'cellMode', job.cellMode);
+                                'cellMode', job.cellMode, 'precond', job.precond);
         job.info = info;
         ok = true;
     end
 
     function sendEis(target, job)
-        sendCommand(sprintf('EIS;%s;%d;%d;%d;%d;%d;%d;%d;%d', target, job.fStart, job.fStop, ...
-                            job.ampIndex, job.waveIndex, job.averages, job.timeIndex, job.stackMask, job.cellMode));
+        sendCommand(sprintf('EIS;%s;%d;%d;%d;%d;%d;%d;%d;%d;%d', target, job.fStart, job.fStop, ...
+                            job.ampIndex, job.waveIndex, job.averages, job.timeIndex, job.stackMask, job.cellMode, ...
+                            job.precond));
     end
 
     % neuer Messauftrag: Ergebnisse und Diagramm zuruecksetzen
@@ -1235,13 +1287,15 @@ function MM_GUI()
                    str2double(f(EISBEGIN_FIELD_ON_RAIL)) == CELL_MODE_ON_RAIL;   % nur Einzelzellen
         m.cells  = zeros(0, 3);          % [BM, U mV, T degC]
         m.data   = zeros(0, 4);          % [Index, f Hz, Re uOhm, Im uOhm]
+        m.pre    = zeros(0, 4);          % Vorlaufmessung, gleiche Spalten
+        m.preStart = datetime('now');
         m.pm     = pmLast;
         m.start  = datetime('now');
         meas(t) = m;
         updateEisButtons(true);
         autoOnEisBegin();
-        set(hProgress, 'String', sprintf('%s: Messung gestartet', measLabel(t)));
-        logMsg(sprintf('EIS %s gestartet', measLabel(t)));
+        set(hProgress, 'String', sprintf('%s%s: Messung gestartet', intervalPrefix(), measLabel(t)));
+        logMsg(sprintf('%sEIS %s gestartet', intervalPrefix(), measLabel(t)));
     end
 
     function onEisCell(f)
@@ -1258,9 +1312,55 @@ function MM_GUI()
         idx = str2double(f(3));
         if idx ~= PROGRESS_IDLE
             s = jobInfo.settings;
-            set(hProgress, 'String', sprintf('%s: Frequenz %d von %d (%.2f Hz)', measLabel(t), ...
+            set(hProgress, 'String', sprintf('%s%s: Frequenz %d von %d (%.2f Hz)', intervalPrefix(), measLabel(t), ...
                 idx - s.fStart + 1, s.fStop - s.fStart + 1, FREQ_HZ(idx + 1)));
         end
+    end
+
+    % ---- Vorlaufmessung (voller Sweep direkt vor der Messung des Ziels) --------
+    function onPrecondProgress(f)
+        % PREPROG;target;index
+        t = char(f(2));
+        idx = str2double(f(3));
+        if idx ~= PROGRESS_IDLE
+            set(hProgress, 'String', sprintf('%s%s: Vorlaufmessung, Frequenz %d von %d (%.2f Hz)', intervalPrefix(), ...
+                measLabel(t), idx - PRECOND_F_START + 1, PRECOND_F_STOP - PRECOND_F_START + 1, FREQ_HZ(idx + 1)));
+        end
+    end
+
+    function onPrecondResult(f)
+        % PRERES;target;index;f_cHz;re_uOhm;im_uOhm
+        t = char(f(2));
+        m = meas(t);
+        m.pre(end + 1, :) = [str2double(f(3)), str2double(f(4)) / CENTI, str2double(f(5)), str2double(f(6))];
+        meas(t) = m;
+    end
+
+    % PREEND;target;OK: Vorlaufdaten speichern, die eigentliche Messung startet direkt danach
+    function onPrecondEnd(f)
+        t = char(f(2));
+        m = meas(t);
+        pre = m;
+        pre.data  = m.pre;
+        pre.start = m.preStart;
+        info = jobInfo;
+        info.folder    = fullfile(jobInfo.folder, sprintf('%s_%s', jobInfo.baseName, jobInfo.timestamp));
+        info.timestamp = PRECOND_SUBFOLDER_SUFFIX;   % -> Unterordner <Dateiname>_Vorlauf
+        info.comment   = strtrim(sprintf('[Vorlaufmessung] %s', jobInfo.comment));
+        info.settings.fStart   = PRECOND_F_START;
+        info.settings.fStop    = PRECOND_F_STOP;
+        info.settings.averages = PRECOND_AVERAGES;
+        info.settings.measTime = MEAS_TIME_TEXT{PRECOND_MEAS_TIME_ITEM};
+        info.settings.precond  = 0;                  % Kopfzeile "Vorlauf davor" nicht in der Vorlaufdatei
+        try
+            file = EIS_Textdatei_schreiben(pre, info, [measLabel(t) ' (Vorlaufmessung)']);
+            logMsg(sprintf('Vorlaufmessung %s fertig: %s', measLabel(t), file));
+        catch ex
+            logMsg(sprintf('Vorlaufmessung %s: Datei nicht geschrieben (%s)', measLabel(t), ex.message));
+        end
+        m.start = datetime('now');                   % Beginn der eigentlichen Messung
+        meas(t) = m;
+        set(hProgress, 'String', sprintf('%s%s: Vorlauf fertig, Messung gestartet', intervalPrefix(), measLabel(t)));
     end
 
     function onEisResult(f)
@@ -1518,7 +1618,12 @@ function MM_GUI()
         end
         tol     = str2double(strrep(get(hAutoTol, 'String'), ',', '.'));
         holdMin = str2double(strrep(get(hAutoHold, 'String'), ',', '.'));
-        if ~(tol > 0) || ~(holdMin >= 0)
+        stable  = get(hAutoStable, 'Value');
+        if stable == AUTO_STABLE_RATE && (~(tol > 0) || ~(holdMin > 0))
+            logMsg('Automatik: Grenze der Änderung muss > 0 K und Zeitfenster > 0 min sein');
+            return;
+        end
+        if stable == AUTO_STABLE_DEVIATION && (~(tol > 0) || ~(holdMin >= 0))
             logMsg('Automatik: Toleranz muss > 0 K und Haltezeit >= 0 min sein');
             return;
         end
@@ -1545,13 +1650,13 @@ function MM_GUI()
 
         autoRun = struct('state', 'IDLE', 'folder', folder, 'program', autoProgram, 'n', n, 'pc', 0, ...
                          'repeatDone', zeros(1, numel(autoProgram)), 'setpoints', nan(1, n), 'cells', [], ...
-                         'tol', tol, 'holdS', holdMin * SECONDS_PER_MINUTE, ...
-                         'criterion', get(hAutoCrit, 'Value'), 'job', job, ...
+                         'tol', tol, 'holdS', holdMin * SECONDS_PER_MINUTE, 'stable', stable, ...
+                         'history', {repmat({zeros(0, 2)}, 1, n)}, 'criterion', get(hAutoCrit, 'Value'), 'job', job, ...
                          'stableSince', NaT, 'stepStart', NaT, 'waitUntil', NaT, 'queue', {{}}, 'failed', {{}}, ...
                          'sentTarget', '', 'sentAt', NaT, 'eisBegun', false, 'eisCount', 0);
         writeProfileFile(fullfile(folder, AUTO_PROFILE_FILE), autoRun);
-        autoLog(sprintf('gestartet: %d Schritt(e), Toleranz %.2f K, Haltezeit %g min, Kriterium %s, Ordner %s', ...
-                        numel(autoProgram), tol, holdMin, AUTO_CRITERION_TEXT{autoRun.criterion}, folder));
+        autoLog(sprintf('gestartet: %d Schritt(e), stabil bei %s, Sensor %s, Ordner %s', ...
+                        numel(autoProgram), stableText(autoRun), AUTO_CRITERION_TEXT{autoRun.criterion}, folder));
         setAutoLock(true);
         autoRunStep(1);
         if autoRunning() && ~isRunning(autoTimer)
@@ -1619,6 +1724,7 @@ function MM_GUI()
         autoRun.cells       = reshape(autoRun.cells, 1, []);
         autoRun.state       = 'TEMP';
         autoRun.stableSince = NaT;
+        autoRun.history     = repmat({zeros(0, 2)}, 1, autoRun.n);   % Verlauf je Zelle [s, T] fuer die Aenderungsrate
         autoRun.stepStart   = datetime('now');
         for k = set_
             sendCommand(sprintf('PMSET;%d;%d', k, round(st.temps(k) * CENTI)));
@@ -1680,12 +1786,16 @@ function MM_GUI()
     % Abweichung jeder temperierten Zelle von ihrer Solltemperatur; problem = Grund, warum die
     % Bedingung gerade nicht pruefbar ist (Board offline, Wert ungueltig, Sollwert nicht uebernommen)
     % temps: Solltemperaturen aller Zellen; dev: je temperierte Zelle (autoRun.cells)
-    function [dev, problem] = autoDeviations(temps, nowT)
+    % criterion (optional): AUTO_CRITERION_TAB / AUTO_CRITERION_PM, sonst die Auswahl des Laufs
+    function [dev, problem] = autoDeviations(temps, nowT, criterion)
+        if nargin < 3
+            criterion = autoRun.criterion;
+        end
         dev = nan(1, numel(autoRun.cells));
         problem = '';
         for idx = 1:numel(autoRun.cells)
             k = autoRun.cells(idx);
-            [t, valid, why] = autoCellTemperature(k, nowT);
+            [t, valid, why] = autoCellTemperature(k, nowT, criterion);
             if ~valid
                 problem = sprintf('Zelle %d: %s', k, why);
                 continue;
@@ -1700,6 +1810,10 @@ function MM_GUI()
     end
 
     function autoCheckTemperatures()
+        if autoRun.stable == AUTO_STABLE_RATE
+            autoCheckTemperatureRate();
+            return;
+        end
         pc = autoRun.pc;
         nowT = datetime('now');
         [dev, problem] = autoDeviations(autoRun.setpoints, nowT);
@@ -1735,6 +1849,84 @@ function MM_GUI()
         end
     end
 
+    % Stabilitaet ueber die Aenderung: jede temperierte Zelle schwankt im Zeitfenster (holdS)
+    % um weniger als tol (max - min). Vorher muss der Schritt mindestens das Zeitfenster lang
+    % laufen und die Daten muessen das Fenster abdecken.
+    function autoCheckTemperatureRate()
+        pc = autoRun.pc;
+        nowT = datetime('now');
+        [dev, problem] = autoDeviations(autoRun.setpoints, nowT);
+        tS = seconds(nowT - autoRun.stepStart);
+        span = nan(1, numel(autoRun.cells));
+        covered = false(1, numel(autoRun.cells));
+        for idx = 1:numel(autoRun.cells)
+            k = autoRun.cells(idx);
+            h = autoRun.history{k};
+            if ~isnan(dev(idx))
+                h(end + 1, :) = [tS, dev(idx) + autoRun.setpoints(k)];   %#ok<AGROW> [s seit Schrittbeginn, T]
+            end
+            h = h(h(:, 1) >= tS - autoRun.holdS, :);                    % nur das Zeitfenster behalten
+            autoRun.history{k} = h;
+            if ~isempty(h)
+                span(idx) = max(h(:, 2)) - min(h(:, 2));
+                covered(idx) = tS - h(1, 1) >= autoRun.holdS - AUTO_RATE_COVER_TOL_S;
+            end
+        end
+        stable = isempty(problem) && all(covered) && all(span < autoRun.tol);
+
+        status = sprintf('Schritt %d/%d%s Temperatur (%s): warte %s, Änderung in %s: %s K (Grenze %.2f K in %s), Abweichung %s K', ...
+            pc, autoStepCount(), loopText(pc), setpointText(autoRun.cells), minSec(tS), minSec(min(tS, autoRun.holdS)), ...
+            spanList(span), autoRun.tol, minSec(autoRun.holdS), deviationList(dev));
+        color = 'k';
+        if ~isempty(problem)
+            status = [status ' - ' problem];
+            color = COLOR_TEXT_ERROR;
+        end
+        set(hAutoStatus, 'String', status, 'TooltipString', status, 'ForegroundColor', color);
+
+        if stable
+            autoLog(sprintf('Schritt %d: Temperatur stabil (Änderung %s K in %s, Abweichung %s K, Wartezeit gesamt %s)', ...
+                            pc, spanList(span), minSec(autoRun.holdS), deviationList(dev), minSec(tS)));
+            autoAdvance();
+        end
+    end
+
+    function s = spanList(span)
+        s = strjoin(arrayfun(@(x) sprintf('%.2f', x), span, 'UniformOutput', false), ' / ');
+    end
+
+    % Text der Stabilitaetsbedingung fuer Log und Schrittlisten-Datei
+    function s = stableText(run)
+        if run.stable == AUTO_STABLE_RATE
+            s = sprintf('Änderung < %.2f K in %g min', run.tol, run.holdS / SECONDS_PER_MINUTE);
+        else
+            s = sprintf('Abweichung < %.2f K für %g min', run.tol, run.holdS / SECONDS_PER_MINUTE);
+        end
+    end
+
+    % Umschalten der Stabilitaetsbedingung: Einheitentext und Standardwerte anpassen
+    function onAutoStableChanged()
+        if get(hAutoStable, 'Value') == AUTO_STABLE_RATE
+            set(hAutoTol,  'String', num2str(AUTO_RATE_DEFAULT_K));
+            set(hAutoHold, 'String', num2str(AUTO_RATE_WINDOW_DEFAULT_MIN));
+        else
+            set(hAutoTol,  'String', num2str(AUTO_TOL_DEFAULT_K));
+            set(hAutoHold, 'String', num2str(AUTO_HOLD_DEFAULT_MIN));
+        end
+        set(hAutoTolUnit, 'String', AUTO_STABLE_UNIT_TEXT{get(hAutoStable, 'Value')});
+        setAutoStableTooltips();
+    end
+
+    function setAutoStableTooltips()
+        if get(hAutoStable, 'Value') == AUTO_STABLE_RATE
+            set(hAutoTol,  'TooltipString', 'zulässige Änderung der Temperatur (max - min) im Zeitfenster');
+            set(hAutoHold, 'TooltipString', 'Zeitfenster, in dem sich die Temperatur jeder Zelle kaum ändern darf');
+        else
+            set(hAutoTol,  'TooltipString', 'zulässige Abweichung |T - T Soll| jeder Zelle');
+            set(hAutoHold, 'TooltipString', 'so lange müssen alle Zellen ohne Unterbrechung innerhalb der Toleranz liegen');
+        end
+    end
+
     function autoCheckDelay()
         nowT = datetime('now');
         status = sprintf('Schritt %d/%d%s Wartezeit: noch %s von %s', autoRun.pc, autoStepCount(), loopText(autoRun.pc), ...
@@ -1752,9 +1944,12 @@ function MM_GUI()
 
     % Temperatur von Zelle k nach dem gewaehlten Kriterium; valid = false mit Begruendung,
     % wenn das Board nicht antwortet, der Wert ungueltig oder veraltet ist
-    function [t, valid, why] = autoCellTemperature(k, nowT)
+    function [t, valid, why] = autoCellTemperature(k, nowT, criterion)
+        if nargin < 3
+            criterion = autoRun.criterion;
+        end
         t = NaN;  valid = false;  why = '';
-        if autoRun.criterion == AUTO_CRITERION_TAB
+        if criterion == AUTO_CRITERION_TAB
             if k > numel(bmLast) || isempty(bmLast(k).time)
                 why = 'noch kein BM-Status';  return;
             end
@@ -1978,8 +2173,9 @@ function MM_GUI()
     function autoCheckReturn()
         nowT = datetime('now');
         temps = AUTO_END_TEMP_DEGC * ones(1, autoRun.n);
-        [dev, problem] = autoDeviations(temps, nowT);
-        status = sprintf('%s - Zellen auf %g °C (seit %s), Abweichung %s K', autoRun.endSummary, AUTO_END_TEMP_DEGC, ...
+        % Regelgroesse des PM statt Tab-Sensor: der Tab kann dauerhaft vom Sollwert abweichen
+        [dev, problem] = autoDeviations(temps, nowT, AUTO_CRITERION_PM);
+        status = sprintf('%s - Zellen auf %g °C (seit %s), Abweichung T Ist %s K', autoRun.endSummary, AUTO_END_TEMP_DEGC, ...
                          minSec(seconds(nowT - autoRun.stepStart)), deviationList(dev));
         color = 'k';
         if ~isempty(problem)
@@ -1987,7 +2183,7 @@ function MM_GUI()
             color = COLOR_TEXT_ERROR;
         end
         set(hAutoStatus, 'String', status, 'TooltipString', status, 'ForegroundColor', color);
-        if isempty(problem) && all(abs(dev) < autoRun.tol)
+        if isempty(problem) && all(abs(dev) < AUTO_RETURN_TOL_K)
             autoStopPms();
             if isempty(autoRun.cells)
                 autoCleanup(autoRun.endSummary, autoRun.endColor);
@@ -2044,8 +2240,7 @@ function MM_GUI()
         s = run.job.info.settings;
         fprintf(fid, '# Schrittliste der Automatik\n');
         fprintf(fid, '# Start: %s\n', char(datetime('now', 'Format', 'yyyy-MM-dd HH:mm:ss')));
-        fprintf(fid, '# Toleranz: %.2f K, Haltezeit: %g min, Kriterium: %s\n', run.tol, ...
-                run.holdS / SECONDS_PER_MINUTE, AUTO_CRITERION_TEXT{run.criterion});
+        fprintf(fid, '# Stabil bei: %s, Sensor: %s\n', stableText(run), AUTO_CRITERION_TEXT{run.criterion});
         fprintf(fid, '# EIS-Einstellungen: Frequenzindex %d..%d, Amplitude %s, Signalform %s, Mittelung %d, Messdauer %s\n', ...
                 s.fStart, s.fStop, s.amplitude, s.waveform, s.averages, s.measTime);
         lines = programToText(run.program);
@@ -2778,20 +2973,26 @@ function MM_GUI()
     %  Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden
     %  =========================================================================
     % Das Intervall zaehlt von Start zu Start. Dauert eine Messung laenger als das Intervall,
-    % beginnt die naechste direkt danach. Anzahl 0 = bis "Abbrechen". Alle Messungen einer
-    % Reihe landen in einem Ordner <Zielordner>/<Dateiname>_Intervall_<Zeitstempel>.
+    % beginnt die naechste direkt danach. Intervall 0 min = Dauermessung (jede Messung startet
+    % direkt nach der vorigen). Anzahl 0 = bis "Abbrechen". Alle Messungen einer Reihe landen
+    % in einem Ordner <Zielordner>/<Dateiname>_Intervall_<Zeitstempel> (bzw. _Dauermessung_).
     function startInterval(job)
         minutesI = str2double(strrep(get(hIntMin, 'String'), ',', '.'));
         count    = str2double(get(hIntCount, 'String'));
-        if ~(minutesI > 0)
-            logMsg('Intervallmessung: Intervall muss > 0 min sein');
+        if ~(minutesI >= INTERVAL_CONTINUOUS_MIN)
+            logMsg('Intervallmessung: Intervall muss >= 0 min sein (0 = Dauermessung)');
             return;
         end
         if ~(count >= INTERVAL_COUNT_ENDLESS && count == round(count))
             logMsg('Intervallmessung: Anzahl muss eine ganze Zahl >= 0 sein (0 = bis Abbrechen)');
             return;
         end
-        folder = fullfile(job.info.folder, sprintf('%s_Intervall_%s', job.info.baseName, ...
+        continuous = (minutesI == INTERVAL_CONTINUOUS_MIN);
+        seriesName = 'Intervall';
+        if continuous
+            seriesName = 'Dauermessung';
+        end
+        folder = fullfile(job.info.folder, sprintf('%s_%s_%s', job.info.baseName, seriesName, ...
                           char(datetime('now', 'Format', 'yyyy-MM-dd_HHmmss'))));
         [created, mkMsg] = mkdir(folder);
         if ~created
@@ -2802,11 +3003,43 @@ function MM_GUI()
                              'count', count, 'done', 0, 'failed', 0, 'lastStart', NaT, 'nextAt', NaT, ...
                              'job', job, 'folder', folder);
         set(intervalLockHandles, 'Enable', 'off');
-        logMsg(sprintf('Intervallmessung gestartet: %s alle %g min, %s, Ordner %s', autoTargetText(job.target), ...
-                       minutesI, intervalCountText(), folder));
+        logMsg(sprintf('%s gestartet: %s %s, %s, Ordner %s', intervalSeriesText(), autoTargetText(job.target), ...
+                       intervalSpacingText(), intervalCountText(), folder));
         intervalMeasure();
         if ~isRunning(intervalTimer)
             start(intervalTimer);
+        end
+    end
+
+    % "Dauermessung" bei Intervall 0 min, sonst "Intervallmessung"
+    function s = intervalSeriesText()
+        if isfield(intervalRun, 'intervalS') && intervalRun.intervalS == INTERVAL_CONTINUOUS_MIN * SECONDS_PER_MINUTE
+            s = 'Dauermessung';
+        else
+            s = 'Intervallmessung';
+        end
+    end
+
+    function s = intervalSpacingText()
+        if intervalRun.intervalS == INTERVAL_CONTINUOUS_MIN * SECONDS_PER_MINUTE
+            s = 'ohne Pause';
+        else
+            s = sprintf('alle %g min', intervalRun.intervalS / SECONDS_PER_MINUTE);
+        end
+    end
+
+    % Zaehler fuer die Anzeige waehrend einer Messung der Reihe, z. B. "Dauermessung 3 von 10 – "
+    % (ohne Gesamtzahl bei Anzahl 0 = bis Abbrechen); leer, wenn keine Reihe laeuft
+    function s = intervalPrefix()
+        s = '';
+        if ~intervalRun.active || ~intervalRun.measuring
+            return;
+        end
+        current = intervalRun.done + 1;
+        if intervalRun.count == INTERVAL_COUNT_ENDLESS
+            s = sprintf('%s %d – ', intervalSeriesText(), current);
+        else
+            s = sprintf('%s %d von %d – ', intervalSeriesText(), current, intervalRun.count);
         end
     end
 
@@ -2823,8 +3056,8 @@ function MM_GUI()
         info = intervalRun.job.info;
         info.folder    = intervalRun.folder;
         info.baseName  = sprintf('%s_N%03d', intervalRun.job.info.baseName, i);
-        info.comment   = strtrim(sprintf('%s [Intervallmessung %d, alle %g min]', intervalRun.job.info.comment, i, ...
-                                         intervalRun.intervalS / SECONDS_PER_MINUTE));
+        info.comment   = strtrim(sprintf('%s [%s %d, %s]', intervalRun.job.info.comment, intervalSeriesText(), i, ...
+                                         intervalSpacingText()));
         info.cellNames = cellNames;
         beginJob(info);
         intervalRun.measuring = true;
@@ -2844,8 +3077,8 @@ function MM_GUI()
             intervalRun.failed = intervalRun.failed + 1;
         end
         if intervalRun.count ~= INTERVAL_COUNT_ENDLESS && intervalRun.done >= intervalRun.count
-            intervalFinish(sprintf('Intervallmessung beendet: %d Messung(en), davon %d fehlgeschlagen', ...
-                                   intervalRun.done, intervalRun.failed));
+            intervalFinish(sprintf('%s beendet: %d Messung(en), davon %d fehlgeschlagen', ...
+                                   intervalSeriesText(), intervalRun.done, intervalRun.failed));
             return;
         end
         intervalRun.nextAt = max(intervalRun.lastStart + seconds(intervalRun.intervalS), datetime('now'));
@@ -2865,8 +3098,8 @@ function MM_GUI()
         if intervalRun.count ~= INTERVAL_COUNT_ENDLESS
             total = sprintf(' von %d', intervalRun.count);
         end
-        set(hProgress, 'String', sprintf('Intervallmessung: %d%s fertig, nächste Messung in %s', ...
-            intervalRun.done, total, minSec(seconds(intervalRun.nextAt - nowT))));
+        set(hProgress, 'String', sprintf('%s: %d%s fertig, nächste Messung in %s', intervalSeriesText(), ...
+            intervalRun.done, total, minSec(seconds(max(intervalRun.nextAt - nowT, seconds(0))))));
     end
 
     function intervalFinish(msg)
@@ -2898,7 +3131,7 @@ function MM_GUI()
             if intervalRun.measuring
                 sendCommand('ABORT');
             end
-            intervalFinish(sprintf('Intervallmessung abgebrochen nach %d Messung(en)', intervalRun.done));
+            intervalFinish(sprintf('%s abgebrochen nach %d Messung(en)', intervalSeriesText(), intervalRun.done));
         else
             sendCommand('ABORT');
         end

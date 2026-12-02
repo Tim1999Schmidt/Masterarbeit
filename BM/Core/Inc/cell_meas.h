@@ -22,8 +22,18 @@
  * All ADC voltages are scaled with the real VDDA, measured once a second via
  * the internal reference (VREFINT, factory calibrated), not with a nominal 3.3 V.
  *
- * Cooperative: call CellMeas_Process() every main loop iteration; it measures
- * every 100 ms (~0.5 ms ADC burst).
+ * Current = DC current: the current is sampled once per millisecond (single
+ * conversion after a dummy read), averaged per 100 ms block and over a sliding
+ * window of CELL_MEAS_I_AVG_WINDOW_MS (2 s). The EIS excitation (sine or
+ * rectangle on top of a DC offset) averages out: worst-case residual of a
+ * 500 mA sine at the lowest EIS frequency 1.09 Hz ~ 40 mA (bound A/(pi f T)
+ * = 73 mA). Aliasing of the 1 kHz sampling with the EIS frequencies (e.g.
+ * 976.56 Hz -> 23 Hz) averages out over the window as well.
+ * Saturation (current outside the measuring range) is detected per sample:
+ * CELL_MEAS_SAT_TRIP_SAMPLES saturated samples in a row set the flag at once.
+ *
+ * Cooperative: call CellMeas_Process() every main loop iteration; voltage and
+ * VDDA are measured every 100 ms (~0.5 ms ADC burst), the current every ms.
  ******************************************************************************
  */
 #ifndef CELL_MEAS_H
@@ -36,9 +46,14 @@ void CellMeas_Init(void);
 void CellMeas_Process(void);
 
 int32_t  CellMeas_GetVoltageMv(void);   /* cell voltage, mV */
-int32_t  CellMeas_GetCurrentMa(void);   /* cell current, mA (sign as seen by the Hall sensor) */
+#define CELL_MEAS_I_AVG_WINDOW_MS   2000u   /* averaging window of the DC current */
+#define CELL_MEAS_SAT_TRIP_SAMPLES     2u   /* saturated 1 ms samples in a row -> saturated */
+
+int32_t  CellMeas_GetCurrentMa(void);   /* DC cell current, mA, mean over CELL_MEAS_I_AVG_WINDOW_MS
+                                         * (sign as seen by the Hall sensor) */
 uint32_t CellMeas_GetVddaMv(void);      /* measured VDDA, mV */
-uint8_t  CellMeas_IsCurrentSaturated(void); /* current path at an ADC rail: outside the measuring range */
+uint8_t  CellMeas_IsCurrentSaturated(void); /* current path at an ADC rail (outside the measuring range)
+                                             * for CELL_MEAS_SAT_TRIP_SAMPLES samples in a row */
 
 /* Takes the present current reading as 0 A (no current may flow!), stores it
  * in the RAM copy of the config (caller saves it with BmConfig_Save()) - only

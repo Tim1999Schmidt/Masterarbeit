@@ -136,7 +136,7 @@ static void ReplyError(App_Error_t e)
 static void PrintMeasurements(void)
 {
     PutKV("u=", CellMeas_GetVoltageMv());
-    PutKV(" i=", CellMeas_GetCurrentMa());
+    PutKV(" i_dc=", CellMeas_GetCurrentMa());
     Put(" t=");
     PutCenti(TempCenti());
     PutKV(" vdda=", (int32_t)CellMeas_GetVddaMv());
@@ -396,7 +396,7 @@ static void ProcessLine(char *cmd)
             logLastTick = HAL_GetTick();
         }
         PutKV("OK log=", (int32_t)logPeriodMs);
-        Put("\r\nLOG;ms;u_mV;i_mA;t_degC;status;error;progress\r\n");
+        Put("\r\nLOG;ms;u_mV;i_dc_mA;t_degC;status;error;progress\r\n");
     }
     else
     {

@@ -58,6 +58,9 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
     if strcmp(m.target, 'S') && isfield(s, 'stackCells')
         fprintf(fid, '# Stack: an der Rail verbunden (CONNECT_Z = 1): Zelle %s\n', s.stackCells);
     end
+    if isfield(s, 'precond') && s.precond
+        fprintf(fid, '# Vorlaufmessung direkt davor: voller Sweep (alle Frequenzen, Mittelung 1, 50 ms), Unterordner *_Vorlauf\n');
+    end
     if onRail
         fprintf(fid, '# Einzelzelle mit Stackkonfiguration gemessen (nicht vom Stack getrennt)\n');
         fprintf(fid, '# an der Rail verbunden (CONNECT_Z = 1): Zelle %s\n', s.stackCells);

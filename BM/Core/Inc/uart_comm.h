@@ -13,10 +13,10 @@
  *   s                       status: st (STATUS bits as I2C), err, conz, errq,
  *                           loc/ext (ERR_LOC_OUT / ERR_EXT_OUT), prog, addr,
  *                           neis, izero, ucorr (ppm) + measurements
- *   m                       measurements: u (mV), i (mA), t (degC), vdda (mV),
+ *   m                       measurements: u (mV), i_dc (mA, DC current = mean over 2 s), t (degC), vdda (mV),
  *                           cal (raw counts on the temperature references)
  *   conz [0|1]              show / set CONNECT_Z (not during a sweep); switched off
- *                           by the BM itself at |cell current| >= imax (ERR 9, "clear")
+ *                           by the BM itself at |DC cell current| >= imax (ERR 9, "clear")
  *   imax [mA]               show / set the rail current limit 100..2500 mA (both
  *                           directions, RAM only, 2500 after reset)
  *   eis c f1 f2 a w n [t]   start sweep: chip (0 cell, 1 stack), start and stop
@@ -42,7 +42,7 @@
  *   rd node reg             bring-up: raw read of a TLE9010 register, shows the
  *                           received bytes (expected: id reg data_hi data_lo crc)
  *   log [ms]                periodic line every ms (>= 100), 0 = off:
- *                           LOG;ms;u_mV;i_mA;t_degC;status;error;progress
+ *                           LOG;ms;u_mV;i_dc_mA;t_degC;status;error;progress
  *
  * Can be left out with BM_ENABLE_UART = 0 (bm_config.h) if flash gets short.
  ******************************************************************************

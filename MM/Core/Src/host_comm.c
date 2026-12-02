@@ -20,7 +20,7 @@
 
 extern UART_HandleTypeDef huart2;   /* initialised by MX_USART2_UART_Init() in main.c */
 
-#define MM_FIRMWARE_VERSION   "1.0"
+#define MM_FIRMWARE_VERSION   "1.1"   /* 1.1: preconditioning sweep (EIS field <precond>) */
 
 #define UART_IRQ_PRIORITY     2u
 #define RX_BUF_SIZE         256u      /* power of two */
@@ -48,11 +48,13 @@ extern UART_HandleTypeDef huart2;   /* initialised by MX_USART2_UART_Init() in m
 #define EIS_CMD_FIELDS_MIN    7u      /* EIS;<target>;<fstart>;<fstop>;<amp>;<wave>;<avg> */
 #define EIS_CMD_FIELDS_TIME   8u      /* ...;<time> (optional, default BM_MEAS_TIME_DEFAULT) */
 #define EIS_CMD_FIELDS_STACK  9u      /* ...;<time>;<stack> (optional, default EIS_STACK_ALL) */
-#define EIS_CMD_FIELDS_MAX   10u      /* ...;<stack>;<cellmode> (optional, default EIS_CELL_ALONE) */
+#define EIS_CMD_FIELDS_MODE  10u      /* ...;<stack>;<cellmode> (optional, default EIS_CELL_ALONE) */
+#define EIS_CMD_FIELDS_MAX   11u      /* ...;<cellmode>;<precond> (optional, default EIS_PRECOND_OFF) */
 #define EIS_CMD_NUMBERS_MAX   (EIS_CMD_FIELDS_MAX - SECOND_ARG)
 #define EIS_NUM_MEAS_TIME     5u      /* index of <time> among the numbers */
 #define EIS_NUM_STACK_MASK    6u      /* index of <stack> among the numbers */
 #define EIS_NUM_CELL_MODE     7u      /* index of <cellmode> among the numbers */
+#define EIS_NUM_PRECOND       8u      /* index of <precond> among the numbers */
 #define FIRST_ARG             1u      /* field index of the first argument */
 #define SECOND_ARG            2u
 #define CELL_TARGET_PREFIX    'C'
@@ -419,7 +421,8 @@ static void CmdEis(const char *cmd, char **f, uint8_t n)
     job.averages  = (uint8_t)v[4];
     job.measTime  = (n >= EIS_CMD_FIELDS_TIME) ? (uint8_t)v[EIS_NUM_MEAS_TIME] : BM_MEAS_TIME_DEFAULT;
     job.stackMask = (n >= EIS_CMD_FIELDS_STACK) ? (uint8_t)v[EIS_NUM_STACK_MASK] : EIS_STACK_ALL;
-    job.cellMode  = (n >= EIS_CMD_FIELDS_MAX) ? (uint8_t)v[EIS_NUM_CELL_MODE] : EIS_CELL_ALONE;
+    job.cellMode  = (n >= EIS_CMD_FIELDS_MODE) ? (uint8_t)v[EIS_NUM_CELL_MODE] : EIS_CELL_ALONE;
+    job.precond   = (n >= EIS_CMD_FIELDS_MAX) ? (uint8_t)v[EIS_NUM_PRECOND] : EIS_PRECOND_OFF;
 
     switch (EisSeq_Start(&job))
     {

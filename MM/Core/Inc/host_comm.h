@@ -63,7 +63,7 @@
  *                                 temperature / current zero, RAM only)
  *   (<bm> = 0 means all BMs; not while an EIS job runs)
  * ---- EIS --------------------------------------------------------------------
- *   EIS;<target>;<fstart>;<fstop>;<amp>;<wave>;<avg>[;<time>[;<stack>[;<cellmode>]]]
+ *   EIS;<target>;<fstart>;<fstop>;<amp>;<wave>;<avg>[;<time>[;<stack>[;<cellmode>[;<precond>]]]]
  *       target: C<k> = cell of BM k, S = stack, ALL = all cells one after
  *       another, ALLS = all cells and then the stack
  *       fstart/fstop 0..51, amp 0..5, wave 0/1, avg 1..9, time 0..7 = measuring
@@ -77,6 +77,9 @@
  *       with the cells of <stack> on the rail (MOSFETs as for the stack sweep; <stack>
  *       may hold only the measured cell, e.g. to charge it through the rail; for
  *       C<k> cell k must be selected, for ALL / ALLS every cell, otherwise ERR;EIS;PARAM)
+ *       precond (optional, default 0): 1 = preconditioning sweep directly before the
+ *       sweep of every target (all frequencies, 1 average, 50 ms, amplitude and waveform
+ *       of the job; results as PRERES lines, see eis_sequencer.h)
  *   ABORT
  *   RAIL[;0|1[;<mask>]]           rail equalisation (balancing) while no EIS job runs
  *                                 (default 1, all cells): the cells of <mask> (bit 0 = BM 1,
@@ -89,6 +92,9 @@
  *     EISBEGIN;<target>;<fstart>;<fstop>;<amp>;<wave>;<avg>;<time>;<stack mask>;<on rail>
  *       (on rail = 1: this cell is measured with the cells of <stack mask> on the rail)
  *     EISCELL;<target>;<bm>;<u_mV>;<t_tab_cdegC>      cell(s) involved
+ *     PREPROG;<target>;<frequency index>                 preconditioning sweep (precond = 1)
+ *     PRERES;<target>;<index>;<f_cHz>;<re_uOhm>;<im_uOhm>
+ *     PREEND;<target>;OK                                 -> the actual sweep follows at once
  *     PROG;<target>;<frequency index>
  *     RES;<target>;<index>;<f_cHz>;<re_uOhm>;<im_uOhm>
  *     EISEND;<target>;OK  |  EISEND;<target>;ERR;<REASON>[;BM<k>][;BM_ERR<n>]

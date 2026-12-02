@@ -19,7 +19,7 @@ extern IWDG_HandleTypeDef hiwdg;          /* main.c; refreshed during the blocki
 #define BOOT_ZERO_DELAY_MS     1000u     /* automatic current zero calibration this long after reset:
                                           * hall sensor, INA332 and VDDA measurement have settled */
 #define VDDA_EVERY_N              10u     /* VDDA every 10th cycle = 1 s */
-#define OVERSAMPLE                16u     /* conversions per voltage / current reading */
+#define OVERSAMPLE                16u     /* conversions per voltage reading */
 #define CAL_OVERSAMPLE            64u     /* conversions per calibration reading */
 #define CAL_READINGS              20u     /* readings averaged for a calibration (current zero, voltage) */
 #define CAL_READING_INTERVAL_MS   50u     /* spacing: 20 x 50 ms = 1 s, also averages slow noise */
@@ -32,6 +32,8 @@ extern IWDG_HandleTypeDef hiwdg;          /* main.c; refreshed during the blocki
 #define SAT_LOW_COUNTS            5.0f    /* current reading this close to an ADC rail = saturated */
 #define SAT_HIGH_COUNTS        4090.0f
 #define MA_PER_A               1000.0f
+#define I_SAMPLE_DUMMY_READS      1u     /* conversions discarded after the channel switch */
+#define I_AVG_BLOCKS     (CELL_MEAS_I_AVG_WINDOW_MS / MEAS_INTERVAL_MS)   /* 20 blocks of 100 ms */
 
 #define R_DIV_TOP_OHM         39000.0f    /* R33 */
 #define R_DIV_BOTTOM_OHM      68000.0f    /* R34 */
@@ -46,6 +48,12 @@ static float    vddaMv = VDDA_NOMINAL_MV;
 static int32_t  voltageMv;
 static int32_t  currentMa;
 static uint8_t  currentSat;
+static uint32_t iSampleTick;                    /* tick of the last 1 ms current sample */
+static float    iBlockSum;                      /* sum of the samples of the running 100 ms block (counts) */
+static uint32_t iBlockCount;
+static float    iBlockMean[I_AVG_BLOCKS];       /* mean of the last blocks (counts) */
+static uint8_t  iBlockPos, iBlockFill;
+static uint8_t  iSatRun;                        /* saturated samples in a row */
 static uint8_t  bootZeroDone;     /* automatic zero calibration after reset done */
 
 /* Mean of n conversions without the highest and lowest one. */
@@ -107,6 +115,46 @@ static float ZeroMv(void)
     return (float)BmConfig_Get()->iZeroMv;      /* 1650 mV until a zero calibration is stored */
 }
 
+/* one current sample per millisecond (single conversion after a dummy read,
+ * the ADC channel was switched by the other measurements in between) */
+static void SampleCurrent(void)
+{
+    uint32_t c = 0u, i;
+    for (i = 0u; i <= I_SAMPLE_DUMMY_READS; i++)
+        c = AdcReader_ReadBlocking(ADC_READER_CH_CURRENT);
+    iBlockSum += (float)c;
+    iBlockCount++;
+    if ((float)c < SAT_LOW_COUNTS || (float)c > SAT_HIGH_COUNTS)
+    {
+        if (iSatRun < CELL_MEAS_SAT_TRIP_SAMPLES)
+            iSatRun++;
+    }
+    else
+        iSatRun = 0u;
+    currentSat = (iSatRun >= CELL_MEAS_SAT_TRIP_SAMPLES) ? 1u : 0u;
+}
+
+/* closes the running 100 ms block and updates the DC current (mean over the window) */
+static void UpdateDcCurrent(void)
+{
+    float sum = 0.0f, mv;
+    uint8_t i;
+
+    if (iBlockCount == 0u)
+        return;                                 /* main loop blocked for the whole block: keep the value */
+    iBlockMean[iBlockPos] = iBlockSum / (float)iBlockCount;
+    iBlockPos = (uint8_t)((iBlockPos + 1u) % I_AVG_BLOCKS);
+    if (iBlockFill < I_AVG_BLOCKS)
+        iBlockFill++;
+    iBlockSum = 0.0f;
+    iBlockCount = 0u;
+
+    for (i = 0u; i < iBlockFill; i++)
+        sum += iBlockMean[i];
+    mv = (CountsToMv(sum / (float)iBlockFill) - ZeroMv()) * MA_PER_A / I_MV_PER_A;
+    currentMa = (int32_t)((mv >= 0.0f) ? (mv + 0.5f) : (mv - 0.5f));
+}
+
 void CellMeas_Init(void)
 {
     MeasureVdda();
@@ -116,7 +164,13 @@ void CellMeas_Init(void)
 
 void CellMeas_Process(void)
 {
-    float cU, cI, mv;
+    float cU, mv;
+
+    if (HAL_GetTick() != iSampleTick)
+    {
+        iSampleTick = HAL_GetTick();
+        SampleCurrent();
+    }
 
     if ((HAL_GetTick() - lastTick) < MEAS_INTERVAL_MS)
         return;
@@ -143,10 +197,7 @@ void CellMeas_Process(void)
     mv = CountsToMv(cU) * U_DIVIDER * VoltageGain();
     voltageMv = (int32_t)(mv + 0.5f);
 
-    cI = ReadCounts(ADC_READER_CH_CURRENT, OVERSAMPLE);
-    mv = (CountsToMv(cI) - ZeroMv()) * MA_PER_A / I_MV_PER_A;
-    currentMa = (int32_t)((mv >= 0.0f) ? (mv + 0.5f) : (mv - 0.5f));
-    currentSat = (cI < SAT_LOW_COUNTS || cI > SAT_HIGH_COUNTS) ? 1u : 0u;
+    UpdateDcCurrent();
 }
 
 int32_t  CellMeas_GetVoltageMv(void)       { return voltageMv; }

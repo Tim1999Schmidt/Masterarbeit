@@ -32,7 +32,7 @@
  *                                  4 CONNECT_Z does not fit (no longer raised),
  *                                  5 temperature sensor, 6 TLE9015 ERRQ, 7 flash,
  *                                  8 TLE9010 ADC saturated (sweep stopped),
- *                                  9 overcurrent: |cell current| >= RAIL_I_MAX (both
+ *                                  9 overcurrent: |DC cell current| >= RAIL_I_MAX (both
  *                                    directions) with CONNECT_Z on -> CONNECT_Z switched
  *                                    off, = 1 refused until cleared
  *   0x03  CONNECT_Z    RW  uint8   0 = single cell, 1 = cell on the parallel rail (stack
@@ -51,7 +51,7 @@
  *   0x0B  PROGRESS     RO  uint8   frequency index being measured, 0xFF = idle
  *   0x0C  NUM_EIS      RO  uint8   number of TLE9010 on this board (1 / 2)
  *   0x0D  U_CELL       RO  uint16  mV
- *   0x0F  I_CELL       RO  int16   mA
+ *   0x0F  I_CELL       RO  int16   mA, DC current (mean over 2 s, see cell_meas.h)
  *   0x11  T_TAB        RO  int16   degC x100 (tab PT1000)
  *   0x13  CAL_LOW      RO  uint16  raw counts on the 1.00 kOhm reference (diagnostics)
  *   0x15  CAL_HIGH     RO  uint16  raw counts on the 1.20 kOhm reference (diagnostics)

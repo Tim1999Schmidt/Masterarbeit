@@ -18,7 +18,8 @@ void App_Process(void)
 {
     const uint8_t busy = EIS_IsBusy();
 
-    /* rail protection in both current directions (see APP_RAIL_CURRENT_DEFAULT_MA) */
+    /* rail protection in both current directions (see APP_RAIL_CURRENT_DEFAULT_MA):
+     * DC current (mean over CELL_MEAS_I_AVG_WINDOW_MS) against the limit, saturation at once */
     if (BmIo_GetConnectZ())
     {
         const int32_t i = CellMeas_GetCurrentMa();

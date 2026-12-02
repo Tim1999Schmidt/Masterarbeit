@@ -41,13 +41,15 @@ typedef enum
                                  * CONNECT_Z switched off; CONNECT_Z = 1 refused until cleared */
 } App_Error_t;
 
-/* Protection of the rail connection: if the magnitude of the cell current
- * (hall sensor, both directions: charging and discharging) reaches the rail
- * current limit or the current path saturates while CONNECT_Z is on (cells in
+/* Protection of the rail connection: if the magnitude of the DC cell current
+ * (hall sensor, both directions: charging and discharging; mean over
+ * CELL_MEAS_I_AVG_WINDOW_MS = 2 s, so the EIS excitation on top of a load does
+ * not trip it) reaches the rail current limit, or the current path saturates
+ * (outside the measuring range, 2 ms in a row) while CONNECT_Z is on (cells in
  * parallel, e.g. equalising current after connecting cells with different
  * voltages, or a charger on the rail), CONNECT_Z is switched off at once
- * (checked every 100 ms with each new current reading) and APP_ERR_OVERCURRENT
- * is latched. The limit is kept in RAM (I2C register RAIL_I_MAX, console
+ * (DC current updated every 100 ms, saturation checked every 1 ms sample) and
+ * APP_ERR_OVERCURRENT is latched. The limit is kept in RAM (I2C register RAIL_I_MAX, console
  * "imax"); after a reset it is APP_RAIL_CURRENT_DEFAULT_MA. */
 #define APP_RAIL_CURRENT_DEFAULT_MA  2500
 #define APP_RAIL_CURRENT_MIN_MA       100

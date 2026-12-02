@@ -47,6 +47,7 @@ static uint8_t    numTargets, targetPos, targetsOk;
 static uint8_t    measBm;                    /* BM doing the current sweep */
 static uint8_t    isStack;
 static uint8_t    onRail;                    /* current target: cells of stackMask on the rail */
+static uint8_t    inPrecond;                 /* current sweep is the preconditioning sweep */
 static char       name[TARGET_NAME_LEN];
 static uint32_t   tick, lastProgressTick;
 static uint8_t    lastProgress, pollFails, readIndex, readRetries;
@@ -207,6 +208,10 @@ static void RailIdle(void)
     }
 }
 
+/* frequency range of the current sweep (preconditioning: always all frequencies) */
+static uint8_t SweepStart(void) { return inPrecond ? EIS_PRECOND_F_START : job.fStart; }
+static uint8_t SweepStop(void)  { return inPrecond ? EIS_PRECOND_F_STOP  : job.fStop;  }
+
 static void ReportCell(uint8_t bmIndex)
 {
     const BmData_t *b = Boards_GetBm(bmIndex);
@@ -257,6 +262,7 @@ static uint8_t BeginTarget(void)
         return 0u;
 
     isStack = (targets[targetPos] == STACK_TARGET) ? 1u : 0u;
+    inPrecond = (job.precond == EIS_PRECOND_ON) ? 1u : 0u;
     onRail  = (isStack || (job.cellMode == EIS_CELL_ON_RAIL && InStack(targets[targetPos]))) ? 1u : 0u;
     measBm  = NO_BM;
     SetName(targets[targetPos]);
@@ -344,7 +350,8 @@ EisSeqResult_t EisSeq_Start(const EisJob_t *j)
         j->amplitude >= BM_AMPLITUDE_COUNT || j->waveform > BM_WAVE_RECTANGLE ||
         j->averages < BM_AVERAGES_MIN || j->averages > BM_AVERAGES_MAX ||
         j->measTime >= BM_MEAS_TIME_COUNT ||
-        (j->type == EIS_JOB_CELL && j->cellBm >= NumBm()) || j->cellMode > EIS_CELL_ON_RAIL)
+        (j->type == EIS_JOB_CELL && j->cellBm >= NumBm()) || j->cellMode > EIS_CELL_ON_RAIL ||
+        j->precond > EIS_PRECOND_ON)
         return EIS_SEQ_ERR_PARAM;
     if (j->cellMode == EIS_CELL_ON_RAIL && j->type != EIS_JOB_STACK)
     {
@@ -456,7 +463,9 @@ void EisSeq_Process(void)
         const uint8_t params[BM_EIS_PARAM_LEN] =
         {
             isStack ? BM_EIS_CHIP_STACK : BM_EIS_CHIP_CELL,
-            job.fStart, job.fStop, job.amplitude, job.waveform, job.averages, job.measTime
+            SweepStart(), SweepStop(), job.amplitude, job.waveform,
+            inPrecond ? EIS_PRECOND_AVERAGES : job.averages,
+            inPrecond ? EIS_PRECOND_MEAS_TIME : job.measTime
         };
         if (!Boards_BmControl(measBm, BM_CTRL_CLEAR_ERROR) ||
             !Boards_BmWriteEisParams(measBm, params) ||
@@ -511,7 +520,7 @@ void EisSeq_Process(void)
             {
                 lastProgress     = b->progress;
                 lastProgressTick = HAL_GetTick();
-                (void)HostComm_SendLine("PROG;%s;%u", name, b->progress);
+                (void)HostComm_SendLine("%s;%s;%u", inPrecond ? "PREPROG" : "PROG", name, b->progress);
             }
             else if ((HAL_GetTick() - lastProgressTick) > EIS_STALL_TIMEOUT_MS)
                 FailTarget("STALL");
@@ -522,7 +531,7 @@ void EisSeq_Process(void)
             EndTarget("SWEEP", measBm, b->errorCode);
             break;
         }
-        readIndex   = job.fStart;
+        readIndex   = SweepStart();
         readRetries = 0u;
         state       = ST_READOUT;
         break;
@@ -538,10 +547,10 @@ void EisSeq_Process(void)
             break;                              /* let the UART catch up first */
         if (Boards_BmReadResult(measBm, readIndex, &valid, &f, &re, &im) && valid)
         {
-            (void)HostComm_SendLine("RES;%s;%u;%lu;%ld;%ld", name, readIndex,
+            (void)HostComm_SendLine("%s;%s;%u;%lu;%ld;%ld", inPrecond ? "PRERES" : "RES", name, readIndex,
                                     (unsigned long)f, (long)re, (long)im);
             readRetries = 0u;
-            if (readIndex >= job.fStop)
+            if (readIndex >= SweepStop())
                 state = ST_FINISH;
             else
                 readIndex++;
@@ -552,6 +561,14 @@ void EisSeq_Process(void)
     }
 
     case ST_FINISH:
+        if (inPrecond)
+        {
+            /* preconditioning done: actual sweep at once, same configuration */
+            inPrecond = 0u;
+            (void)HostComm_SendLine("PREEND;%s;OK", name);
+            state = ST_START;
+            break;
+        }
         EndTarget(0, NO_BM, 0);
         break;
 

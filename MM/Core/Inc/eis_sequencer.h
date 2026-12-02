@@ -44,6 +44,18 @@
  *            job are measured with the same configuration), otherwise
  *            EisSeq_Start() returns EIS_SEQ_ERR_PARAM.
  *
+ * Preconditioning sweep (job.precond = 1): directly before the sweep of every
+ * target - after the MOSFETs are switched, in the same configuration - a full
+ * sweep over all frequencies (EIS_PRECOND_F_START..EIS_PRECOND_F_STOP) with
+ * EIS_PRECOND_AVERAGES and EIS_PRECOND_MEAS_TIME but the amplitude and waveform
+ * of the job runs first. The DC offset of the excitation (discharge current =
+ * amplitude) sets the operating point of the cell (concentration gradient in
+ * the electrolyte, time constant ~30 s); without it the first sweep after a
+ * pause shows a lower ohmic resistance. The preconditioning results are sent
+ * as PRERES lines (not RES), its progress as PREPROG; PREEND;<target>;OK ends
+ * it and the actual sweep starts at once. An error during the preconditioning
+ * fails the whole target (EISEND;<target>;ERR;...).
+ *
  * A failed target is reported (EISEND;<target>;ERR;<REASON>[;BM<k>][;BM_ERR<n>],
  * BM<k> = the BM the error refers to, BM_ERR<n> = its error code) and the job
  * continues with the next target. Reasons:
@@ -60,9 +72,19 @@
 #define EIS_SEQUENCER_H
 
 #include "main.h"
+#include "bm_regs.h"
 #include <stdint.h>
 
 #define STACK_MAX_VOLTAGE_DIFF_MV   50      /* same limit as the Zellhalter firmware */
+
+/* preconditioning sweep: always all frequencies, 1 average, 50 ms measuring time
+ * (amplitude and waveform as in the job) */
+#define EIS_PRECOND_F_START         0u
+#define EIS_PRECOND_F_STOP          BM_FREQ_INDEX_MAX
+#define EIS_PRECOND_AVERAGES        BM_AVERAGES_MIN
+#define EIS_PRECOND_MEAS_TIME       BM_MEAS_TIME_DEFAULT
+#define EIS_PRECOND_OFF             0u
+#define EIS_PRECOND_ON              1u
 
 typedef enum
 {
@@ -84,6 +106,7 @@ typedef struct
     uint8_t measTime;          /* 0..BM_MEAS_TIME_COUNT-1 = 25 .. 3200 ms */
     uint8_t stackMask;         /* stack: cells on the rail, bit k-1 = BM k (EIS_STACK_ALL = all) */
     uint8_t cellMode;          /* cell targets: EIS_CELL_ALONE or EIS_CELL_ON_RAIL */
+    uint8_t precond;           /* EIS_PRECOND_ON: preconditioning sweep before every target */
 } EisJob_t;
 
 #define EIS_STACK_ALL     0xFFu  /* stackMask: every BM of the board list */
