@@ -9,13 +9,14 @@
  *   wake-up, enumeration, sleep timer off -> per frequency: ZMEAS_CFG,
  *   ZMEAS_AMPLITUDE -> per average: start, wait, stop, read magnitude + phase,
  *   accumulate, 200 ms pause -> chain back to sleep.
- * Waiting time and pause (settings in flash, console "ewait", see bm_config.h):
- * fast range (7812.5 .. 69.75 Hz): minimum waiting time (default 100 ms) and pause
- * (default 200 ms); below: 3.5 excitation periods + 500 ms, never longer than the
- * fixed time of the Zellhalter firmware (100 ms .. 4.5 s), pause 200 ms. Always at
- * least 1.25 x (measuring time, at least 3 periods). The TLE9010 measures 3 periods
- * + 0.3 .. 0.6 s at low frequencies and keeps drawing about its peak current until
- * the stop command, so the shorter wait mainly removes this idle current.
+ * Waiting time and pause (settings in flash, console "ewait" / "emode", bm_config.h):
+ * per range of the Zellhalter table either its fixed time (100 ms .. 4.5 s, pause
+ * 200 ms) or the formula: fast range (7812.5 .. 69.75 Hz) minimum waiting time +
+ * own pause, other ranges the shorter of formula A (default 3.5 periods + 500 ms)
+ * and formula B (default off), never longer than the fixed time. Always at least
+ * 1.25 x (measuring time, at least 3 periods). The TLE9010 measures about 4
+ * periods at low frequencies and keeps drawing about its peak current until the
+ * stop command, so the shorter wait mainly removes this idle current.
  * The sweep no longer blocks: EIS_Process() advances it from the main loop, so
  * the I2C slave, the console and the other measurements keep running.
  *

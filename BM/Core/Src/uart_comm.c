@@ -38,7 +38,7 @@
 #define EIS_CMD_ARGS_MAX      7u      /* ... [time] (measuring time index, default 50 ms) */
 #define EIS_ARG_MEAS_TIME     6u      /* argument index of the optional measuring time */
 #define RD_CMD_ARGS           2u      /* rd node reg */
-#define EWAIT_CMD_ARGS        4u      /* ewait periods_x10 extra_ms min_ms pause_ms */
+#define EWAIT_CMD_ARGS        6u      /* ewait a_p10 a_ms b_p10 b_ms min_ms pause_ms */
 
 static volatile uint8_t  rxBuf[RX_BUF_SIZE];
 static volatile uint8_t  rxHead, rxTail;
@@ -182,6 +182,12 @@ static uint8_t ParseInt(const char *s, int32_t *out)
         return 0u;
     *out = neg ? -v : v;
     return 1u;
+}
+
+/* p10 argument of "ewait": 0 (formula off) or BM_EIS_WAIT_P10_MIN..MAX */
+static uint8_t ValidP10Arg(int32_t v)
+{
+    return (v == 0 || (v >= (int32_t)BM_EIS_WAIT_P10_MIN && v <= (int32_t)BM_EIS_WAIT_P10_MAX)) ? 1u : 0u;
 }
 
 /* Splits "cmd a b c" in place; returns the number of numeric arguments or -1 on a bad number. */
@@ -394,30 +400,52 @@ static void ProcessLine(char *cmd)
     {
         if (n == EWAIT_CMD_ARGS)
         {
-            if (EIS_IsBusy() ||
-                !(a[0] == 0 || (a[0] >= (int32_t)BM_EIS_WAIT_P10_MIN && a[0] <= (int32_t)BM_EIS_WAIT_P10_MAX)) ||
+            if (EIS_IsBusy() || !ValidP10Arg(a[0]) || !ValidP10Arg(a[2]) ||
                 a[1] < 0 || a[1] > (int32_t)BM_EIS_WAIT_EXTRA_MAX_MS ||
-                a[2] < (int32_t)BM_EIS_WAIT_MIN_MIN_MS || a[2] > (int32_t)BM_EIS_WAIT_MIN_MAX_MS ||
-                a[3] < 0 || a[3] > (int32_t)BM_EIS_PAUSE_FAST_MAX_MS)
+                a[3] < 0 || a[3] > (int32_t)BM_EIS_WAIT_EXTRA_MAX_MS ||
+                a[4] < (int32_t)BM_EIS_WAIT_MIN_MIN_MS || a[4] > (int32_t)BM_EIS_WAIT_MIN_MAX_MS ||
+                a[5] < 0 || a[5] > (int32_t)BM_EIS_PAUSE_FAST_MAX_MS)
             {
-                Put("ERR ewait <p10: 0|30..100> <extra: 0..3000> <min: 20..250> <pause: 0..1000>, not during a sweep\r\n");
+                Put("ERR ewait <a p10> <a ms> <b p10> <b ms> <min> <pause>, p10 0|30..100, not during a sweep\r\n");
                 return;
             }
-            c->eisWaitP10     = (uint8_t)a[0];
-            c->eisWaitExtraMs = (uint16_t)a[1];
-            c->eisWaitMinMs   = (uint8_t)a[2];
-            c->eisPauseFastMs = (uint16_t)a[3];
+            c->eisWaitAP10    = (uint8_t)a[0];
+            c->eisWaitAMs     = (uint16_t)a[1];
+            c->eisWaitBP10    = (uint8_t)a[2];
+            c->eisWaitBMs     = (uint16_t)a[3];
+            c->eisWaitMinMs   = (uint8_t)a[4];
+            c->eisPauseFastMs = (uint16_t)a[5];
             if (!BmConfig_Save()) { App_SetError(APP_ERR_FLASH); ReplyError(APP_ERR_FLASH); return; }
         }
         else if (n != 0)
         {
-            Put("ERR ewait <p10> <extra ms> <min ms> <pause ms>\r\n");
+            Put("ERR ewait <a p10> <a ms> <b p10> <b ms> <min> <pause>\r\n");
             return;
         }
-        PutKV("OK ewait=", (int32_t)c->eisWaitP10);
-        PutKV(";", (int32_t)c->eisWaitExtraMs);
+        PutKV("OK ewait=", (int32_t)c->eisWaitAP10);
+        PutKV(";", (int32_t)c->eisWaitAMs);
+        PutKV(";", (int32_t)c->eisWaitBP10);
+        PutKV(";", (int32_t)c->eisWaitBMs);
         PutKV(";", (int32_t)c->eisWaitMinMs);
         PutKV(";", (int32_t)c->eisPauseFastMs);
+        Put(" emode=0x");
+        PutHex2(c->eisRangeMask);
+        Put("\r\n");
+    }
+    else if (strcmp(cmd, "emode") == 0)
+    {
+        if (n == 1)
+        {
+            if (EIS_IsBusy() || a[0] < 0 || a[0] > (int32_t)BM_EIS_RANGE_MASK_ALL)
+            {
+                Put("ERR emode 0x00..0x7F (bit k = range k with formula), not during a sweep\r\n");
+                return;
+            }
+            c->eisRangeMask = (uint8_t)a[0];
+            if (!BmConfig_Save()) { App_SetError(APP_ERR_FLASH); ReplyError(APP_ERR_FLASH); return; }
+        }
+        Put("OK emode=0x");
+        PutHex2(c->eisRangeMask);
         Put("\r\n");
     }
     else if (strcmp(cmd, "log") == 0)
@@ -432,7 +460,7 @@ static void ProcessLine(char *cmd)
     }
     else
     {
-        Put("ERR ? s m conz imax eis abort res ewait addr neis izero ucal recal clear rd log\r\n");
+        Put("ERR ? s m conz imax eis abort res ewait emode addr neis izero ucal recal clear rd log\r\n");
     }
 }
 

@@ -12,11 +12,11 @@
  *   iZeroMv   ADC voltage of the current path at 0 A (current zero calibration)
  *   uCorrPpm  correction of the cell voltage measurement in ppm (divider
  *             tolerance), set with "ucal <reference mV>"
- *   eisWait*  timing of the EIS sweep (eis.c), set with "ewait": waiting time
- *             per single measurement p10/10 periods + extra ms, minimum waiting
- *             time and pause after a measurement in the fast range (<= 69.75 Hz
- *             table range of 100 ms); stored in the formerly reserved halfwords
- *             of the record (unprogrammed 0xFF.. = defaults, no new record version)
+ *   eis*      timing of the EIS sweep (eis.c), set with "ewait" / "emode":
+ *             two waiting time formulas (p10/10 periods + extra ms each, the
+ *             shorter one counts), minimum waiting time and pause in the fast
+ *             range, and per frequency range (ranges of the Zellhalter table)
+ *             whether the formula or the fixed Zellhalter time is used
  *
  * The page used is the last 2 KB page of the 32 KB flash (page 15,
  * 0x08007800..0x08007FFF). It is excluded from the program in the linker
@@ -52,12 +52,19 @@
 #define BM_U_CORR_MAX_PPM     30000    /* +-3 %: more than two 1 % divider resistors can explain */
 #define BM_U_CAL_MIN_MV       2000     /* plausible reference voltage for "ucal" */
 #define BM_U_CAL_MAX_MV       5000
-/* EIS timing ("ewait"); defaults = values verified so far */
-#define BM_DEFAULT_EIS_WAIT_P10       35u    /* 3.5 excitation periods ... */
-#define BM_DEFAULT_EIS_WAIT_EXTRA_MS  500u   /* ... + 500 ms (verified against the fixed times) */
-#define BM_DEFAULT_EIS_WAIT_MIN_MS    100u   /* fast range: Zellhalter value */
-#define BM_DEFAULT_EIS_PAUSE_FAST_MS  200u   /* fast range: Zellhalter value */
-#define BM_EIS_WAIT_P10_MIN           30u    /* 0 = fixed Zellhalter table, else 30..100 */
+/* EIS timing ("ewait", "emode"). Defaults = the behaviour verified so far: formula A
+ * (3.5 periods + 500 ms) in all ranges except the fast range, formula B off, fast
+ * range with the Zellhalter values (100 ms waiting, 200 ms pause). */
+#define BM_EIS_RANGES                 7u     /* ranges of the Zellhalter table (eis.c waitTable) */
+#define BM_EIS_RANGE_MASK_ALL         0x7Fu  /* bit k = 1: range k uses the formula, 0: fixed time */
+#define BM_DEFAULT_EIS_RANGE_MASK     0x7Eu  /* range 0 (fast range) fixed, ranges 1..6 formula */
+#define BM_DEFAULT_EIS_WAIT_A_P10     35u    /* formula A: 3.5 excitation periods ... */
+#define BM_DEFAULT_EIS_WAIT_A_MS      500u   /* ... + 500 ms (verified against the fixed times) */
+#define BM_DEFAULT_EIS_WAIT_B_P10     0u     /* formula B: off (proposed: 45 = 4.5 periods ... */
+#define BM_DEFAULT_EIS_WAIT_B_MS      100u   /* ... + 100 ms) */
+#define BM_DEFAULT_EIS_WAIT_MIN_MS    70u    /* fast range with formula: minimum waiting time */
+#define BM_DEFAULT_EIS_PAUSE_FAST_MS  20u    /* fast range with formula: pause */
+#define BM_EIS_WAIT_P10_MIN           30u    /* formula: 0 = off, else 30..100 (x 0.1 periods) */
 #define BM_EIS_WAIT_P10_MAX           100u
 #define BM_EIS_WAIT_EXTRA_MAX_MS      3000u
 #define BM_EIS_WAIT_MIN_MIN_MS        20u    /* minimum waiting time 20..250 ms (never below the */
@@ -69,10 +76,13 @@ typedef struct
     uint8_t numEis;       /* BM_NUM_EIS_CELL_ONLY or BM_NUM_EIS_WITH_STACK */
     int16_t iZeroMv;      /* mV at the ADC for 0 A (default 1650 until "izero" is stored) */
     int16_t uCorrPpm;     /* cell voltage correction: U = U_measured * (1 + uCorrPpm / 1e6) */
-    uint8_t  eisWaitP10;      /* waiting time: eisWaitP10 / 10 excitation periods ... (0 = fixed table) */
-    uint8_t  eisWaitMinMs;    /* minimum waiting time in the fast range */
-    uint16_t eisWaitExtraMs;  /* ... + eisWaitExtraMs */
-    uint16_t eisPauseFastMs;  /* pause after a single measurement in the fast range */
+    uint8_t  eisWaitAP10;     /* formula A: eisWaitAP10 / 10 excitation periods ... (0 = off) */
+    uint8_t  eisWaitBP10;     /* formula B: eisWaitBP10 / 10 excitation periods ... (0 = off) */
+    uint16_t eisWaitAMs;      /* ... + eisWaitAMs (formula A) */
+    uint16_t eisWaitBMs;      /* ... + eisWaitBMs (formula B) */
+    uint8_t  eisWaitMinMs;    /* fast range with formula: minimum waiting time */
+    uint8_t  eisRangeMask;    /* bit k = 1: range k with formula, 0: fixed Zellhalter time */
+    uint16_t eisPauseFastMs;  /* fast range with formula: pause after a single measurement */
 } BmConfig_t;
 
 /* Loads the settings from flash (defaults if the page is empty / invalid). */
@@ -84,7 +94,7 @@ BmConfig_t *BmConfig_Get(void);
 /* Writes the RAM copy to flash (erase + program, ~25 ms, CPU stalls meanwhile).
  * Does nothing if the flash already holds exactly these values, so repeated
  * calls do not wear the flash (STM32C0: >= 10000 erase cycles per page).
- * Only the console commands addr / neis / izero / ucal / ewait call it - never the normal
+ * Only the console commands addr / neis / izero / ucal / ewait / emode call it - never the normal
  * operation. Returns 1 on success. */
 uint8_t BmConfig_Save(void);
 
