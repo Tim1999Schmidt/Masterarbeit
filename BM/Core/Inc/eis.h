@@ -13,7 +13,7 @@
  * per range of the Zellhalter table either its fixed time (100 ms .. 4.5 s, pause
  * 200 ms) or the formula: fast range (7812.5 .. 69.75 Hz) minimum waiting time +
  * own pause, other ranges the shorter of formula A (default 3.5 periods + 500 ms)
- * and formula B (default off), never longer than the fixed time. Always at least
+ * and formula B (default 4.5 periods + 100 ms), never longer than the fixed time. Always at least
  * 1.25 x (measuring time, at least 3 periods). The TLE9010 measures about 4
  * periods at low frequencies and keeps drawing about its peak current until the
  * stop command, so the shorter wait mainly removes this idle current.

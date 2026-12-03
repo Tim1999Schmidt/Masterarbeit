@@ -153,8 +153,8 @@ void BmConfig_Load(void)
     else if (r2.version == CFG_RECORD_VERSION_V2 && r2.check == Check(&r2, CHECKED_HALFWORDS(CfgRecordV2_t)) &&
              ValidBase(r2.i2cAddr, r2.numEis))
     {
-        /* version 2: same behaviour as that firmware: formula A in all ranges incl. the
-         * fast range (min / pause, unset = Zellhalter values), formula B off */
+        /* version 2: formula A and fast range (min / pause, unset = Zellhalter values) as
+         * stored, all ranges with the formula, formula B = current default */
         TakeBase(r2.i2cAddr, r2.numEis, r2.iZeroMv);
         if (r2.uCorrPpm >= -BM_U_CORR_MAX_PPM && r2.uCorrPpm <= BM_U_CORR_MAX_PPM)
             cfg.uCorrPpm = r2.uCorrPpm;

@@ -78,7 +78,7 @@
  *       may hold only the measured cell, e.g. to charge it through the rail; for
  *       C<k> cell k must be selected, for ALL / ALLS every cell, otherwise ERR;EIS;PARAM)
  *       precond (optional, default 0): 1 = preconditioning sweep directly before the
- *       sweep of every target (all frequencies, 1 average, 50 ms, amplitude and waveform
+ *       sweep of every target (all frequencies, 2 averages, 50 ms, amplitude and waveform
  *       of the job; results as PRERES lines, see eis_sequencer.h)
  *   ABORT
  *   RAIL[;0|1[;<mask>]]           rail equalisation (balancing) while no EIS job runs

@@ -52,16 +52,17 @@
 #define BM_U_CORR_MAX_PPM     30000    /* +-3 %: more than two 1 % divider resistors can explain */
 #define BM_U_CAL_MIN_MV       2000     /* plausible reference voltage for "ucal" */
 #define BM_U_CAL_MAX_MV       5000
-/* EIS timing ("ewait", "emode"). Defaults = the behaviour verified so far: formula A
- * (3.5 periods + 500 ms) in all ranges except the fast range, formula B off, fast
- * range with the Zellhalter values (100 ms waiting, 200 ms pause). */
+/* EIS timing ("ewait", "emode"). Defaults = "ewait 35 500 45 100 70 20", "emode 0x7F":
+ * formula in all ranges, waiting time = shorter of formula A (3.5 periods + 500 ms) and
+ * formula B (4.5 periods + 100 ms), fast range 70 ms waiting + 20 ms pause. Compared with
+ * the Zellhalter times on YF285 in both orders: difference <= 2 uOhm (mean per range). */
 #define BM_EIS_RANGES                 7u     /* ranges of the Zellhalter table (eis.c waitTable) */
 #define BM_EIS_RANGE_MASK_ALL         0x7Fu  /* bit k = 1: range k uses the formula, 0: fixed time */
-#define BM_DEFAULT_EIS_RANGE_MASK     0x7Eu  /* range 0 (fast range) fixed, ranges 1..6 formula */
+#define BM_DEFAULT_EIS_RANGE_MASK     0x7Fu  /* all ranges use the formula */
 #define BM_DEFAULT_EIS_WAIT_A_P10     35u    /* formula A: 3.5 excitation periods ... */
 #define BM_DEFAULT_EIS_WAIT_A_MS      500u   /* ... + 500 ms (verified against the fixed times) */
-#define BM_DEFAULT_EIS_WAIT_B_P10     0u     /* formula B: off (proposed: 45 = 4.5 periods ... */
-#define BM_DEFAULT_EIS_WAIT_B_MS      100u   /* ... + 100 ms) */
+#define BM_DEFAULT_EIS_WAIT_B_P10     45u    /* formula B: 4.5 excitation periods ... */
+#define BM_DEFAULT_EIS_WAIT_B_MS      100u   /* ... + 100 ms (TLE9010 measures about 4 periods) */
 #define BM_DEFAULT_EIS_WAIT_MIN_MS    70u    /* fast range with formula: minimum waiting time */
 #define BM_DEFAULT_EIS_PAUSE_FAST_MS  20u    /* fast range with formula: pause */
 #define BM_EIS_WAIT_P10_MIN           30u    /* formula: 0 = off, else 30..100 (x 0.1 periods) */
