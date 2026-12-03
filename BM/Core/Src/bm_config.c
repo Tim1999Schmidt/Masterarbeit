@@ -25,7 +25,11 @@ typedef struct
     uint8_t  numEis;
     int16_t  iZeroMv;
     int16_t  uCorrPpm;
-    uint16_t reserved[3]; /* CFG_RESERVED_VALUE */
+    /* formerly reserved (0xFFFF in records of older firmware = not set -> default): */
+    uint8_t  eisWaitP10;      /* CFG_UNSET_BYTE = not set */
+    uint8_t  eisWaitMinMs;    /* CFG_UNSET_BYTE = not set */
+    uint16_t eisWaitExtraMs;  /* CFG_UNSET_HALFWORD = not set */
+    uint16_t eisPauseFastMs;  /* CFG_UNSET_HALFWORD = not set */
     uint16_t check;       /* ~(sum of all halfwords above) */
 } CfgRecord_t;
 
@@ -39,7 +43,8 @@ typedef struct
     uint16_t check;       /* ~(sum of the 3 halfwords above) */
 } CfgRecordV1_t;
 
-#define CFG_RESERVED_VALUE    0xFFFFu
+#define CFG_UNSET_BYTE        0xFFu
+#define CFG_UNSET_HALFWORD    0xFFFFu
 #define DOUBLE_WORD_BYTES     8u
 #define WORDS_PER_DOUBLE_WORD 2u
 #define CFG_WORDS             (sizeof(CfgRecord_t) / sizeof(uint32_t))
@@ -66,6 +71,28 @@ static uint8_t ValidBase(uint8_t i2cAddr, uint8_t numEis)
             (numEis == BM_NUM_EIS_CELL_ONLY || numEis == BM_NUM_EIS_WITH_STACK)) ? 1u : 0u;
 }
 
+static void EisDefaults(void)
+{
+    cfg.eisWaitP10     = BM_DEFAULT_EIS_WAIT_P10;
+    cfg.eisWaitExtraMs = BM_DEFAULT_EIS_WAIT_EXTRA_MS;
+    cfg.eisWaitMinMs   = BM_DEFAULT_EIS_WAIT_MIN_MS;
+    cfg.eisPauseFastMs = BM_DEFAULT_EIS_PAUSE_FAST_MS;
+}
+
+/* EIS timing from a valid record: every field separately, unset / out of range -> default */
+static void TakeEis(const CfgRecord_t *r)
+{
+    EisDefaults();
+    if (r->eisWaitP10 == 0u || (r->eisWaitP10 >= BM_EIS_WAIT_P10_MIN && r->eisWaitP10 <= BM_EIS_WAIT_P10_MAX))
+        cfg.eisWaitP10 = r->eisWaitP10;
+    if (r->eisWaitExtraMs <= BM_EIS_WAIT_EXTRA_MAX_MS)
+        cfg.eisWaitExtraMs = r->eisWaitExtraMs;
+    if (r->eisWaitMinMs >= BM_EIS_WAIT_MIN_MIN_MS && r->eisWaitMinMs <= BM_EIS_WAIT_MIN_MAX_MS)
+        cfg.eisWaitMinMs = r->eisWaitMinMs;
+    if (r->eisPauseFastMs <= BM_EIS_PAUSE_FAST_MAX_MS)
+        cfg.eisPauseFastMs = r->eisPauseFastMs;
+}
+
 static void TakeBase(uint8_t i2cAddr, uint8_t numEis, int16_t iZeroMv)
 {
     cfg.i2cAddr = i2cAddr;
@@ -82,12 +109,14 @@ void BmConfig_Load(void)
     memcpy(&r1, (const void *)CFG_ADDR, sizeof(r1));
 
     cfg.uCorrPpm = BM_DEFAULT_U_CORR_PPM;
+    EisDefaults();
     if (r.version == CFG_RECORD_VERSION && r.check == Check(&r, CHECKED_HALFWORDS(CfgRecord_t)) &&
         ValidBase(r.i2cAddr, r.numEis))
     {
         TakeBase(r.i2cAddr, r.numEis, r.iZeroMv);
         if (r.uCorrPpm >= -BM_U_CORR_MAX_PPM && r.uCorrPpm <= BM_U_CORR_MAX_PPM)
             cfg.uCorrPpm = r.uCorrPpm;
+        TakeEis(&r);
     }
     else if (r1.version == CFG_RECORD_VERSION_V1 && r1.check == Check(&r1, CHECKED_HALFWORDS(CfgRecordV1_t)) &&
              ValidBase(r1.i2cAddr, r1.numEis))
@@ -167,15 +196,16 @@ uint8_t BmConfig_Save(void)
 {
     CfgRecord_t r;
     uint32_t w[CFG_WORDS];
-    uint32_t k;
 
     r.version  = CFG_RECORD_VERSION;
     r.i2cAddr  = cfg.i2cAddr;
     r.numEis   = cfg.numEis;
     r.iZeroMv  = cfg.iZeroMv;
     r.uCorrPpm = cfg.uCorrPpm;
-    for (k = 0u; k < sizeof(r.reserved) / sizeof(r.reserved[0]); k++)
-        r.reserved[k] = CFG_RESERVED_VALUE;
+    r.eisWaitP10     = cfg.eisWaitP10;
+    r.eisWaitMinMs   = cfg.eisWaitMinMs;
+    r.eisWaitExtraMs = cfg.eisWaitExtraMs;
+    r.eisPauseFastMs = cfg.eisPauseFastMs;
     r.check    = Check(&r, CHECKED_HALFWORDS(CfgRecord_t));
 
     /* unchanged: do not erase/program the page again (flash endurance) */

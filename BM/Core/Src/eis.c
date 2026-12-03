@@ -12,10 +12,20 @@
 #define UOHM_PER_OHM          1.0e6f
 #define POWERUP_DELAY_MS      500u      /* TLE9010 start-up (stack chip: without CONNECT_Z the rail is only
                                          * supplied via the body diode of T1, i.e. one diode drop lower) */
-#define AVERAGE_PAUSE_MS      200u      /* pause between two averages (Zellhalter firmware) */
+#define AVERAGE_PAUSE_MS      200u      /* pause after a single measurement (Zellhalter firmware);
+                                         * fast range: BmConfig eisPauseFastMs ("ewait") */
 #define STOP_TO_READ_DELAY_US 100u      /* after the stop command, before reading the result */
 #define SETTLING_DEFAULT_MS     1u      /* settling_time 0000 = 1 ms */
 #define MEAS_WAIT_MARGIN_DIV    4u      /* wait at least measuring time + 1/4 of it + settling */
+/* Waiting time from the frequency (see MeasWaitMs()): the TLE9010 does not clear zmeas_start at
+ * the end of a measurement (tested), and until the stop command the excitation keeps drawing
+ * about its peak current. Measured end of a measurement at 1.1 .. 3.8 Hz (cell voltage log):
+ * 3 periods + 0.3 .. 0.6 s. Waiting 3.5 periods + 500 ms leaves at least ~0.25 s margin
+ * (verified: same results as the fixed times). */
+#define TENTHS_PER_UNIT        10u
+#define MIN_MEAS_PERIODS        3u      /* the TLE9010 measures at least 3 excitation periods */
+#define MS_PER_S             1000u
+#define CENTI_PER_UNIT        100u
 #define HALF_PI_F             1.57079632679490f
 
 /* ---- ZMEAS_CFG register (0x0C): field positions --------------------------
@@ -92,6 +102,8 @@ static uint8_t      node;
 static uint8_t      freq;            /* current frequency index */
 static uint8_t      avg;             /* averages done for the current frequency */
 static uint32_t     tick, waitMs;
+static uint32_t     pauseMs;         /* pause after each single measurement of this frequency */
+static uint16_t     waitUsedMs[EIS_NUM_FREQ];   /* waiting time used per frequency (diagnostics) */
 static float        sumRe, sumIm;
 static volatile uint8_t abortRequest;
 static Eis_Result_t lastResult = EIS_OK;
@@ -119,14 +131,41 @@ static uint32_t WaitTimeMs(uint8_t index)
     return waitTable[i].waitMs;
 }
 
-/* wait time per single measurement: frequency-dependent minimum (3 periods),
- * extended to the set measuring time + margin */
+/* fast range = first range of the Zellhalter table (100 ms, 7812.5 .. 69.75 Hz) */
+static uint8_t IsFastRange(uint8_t index)
+{
+    return (index <= waitTable[0].lastIndex) ? 1u : 0u;
+}
+
+/* wait time per single measurement (settings: BmConfig eisWait*, console "ewait"):
+ *   lower bound for all ranges: 1.25 x (measuring time, at least 3 periods) + settling
+ *   fast range:  max(eisWaitMinMs, lower bound)
+ *   other range: Zellhalter rule max(table value, lower bound), shortened to
+ *                eisWaitP10/10 periods + eisWaitExtraMs (eisWaitP10 = 0: no shortening) */
 static uint32_t MeasWaitMs(uint8_t index)
 {
+    const BmConfig_t *bc   = BmConfig_Get();
     const uint32_t measMs  = (uint32_t)EIS_MEAS_TIME_MIN_MS << cfg.measTime;
-    const uint32_t minWait = measMs + measMs / MEAS_WAIT_MARGIN_DIV + SETTLING_DEFAULT_MS;
-    const uint32_t w       = WaitTimeMs(index);
-    return (w > minWait) ? w : minWait;
+    const uint32_t periods = (MIN_MEAS_PERIODS * MS_PER_S * CENTI_PER_UNIT) / EIS_FreqCentiHz(index);
+    const uint32_t meas    = (measMs > periods) ? measMs : periods;
+    const uint32_t lower   = meas + meas / MEAS_WAIT_MARGIN_DIV + SETTLING_DEFAULT_MS;
+    const uint32_t table   = WaitTimeMs(index);
+    uint32_t w, f;
+
+    if (IsFastRange(index))
+        return (bc->eisWaitMinMs > lower) ? bc->eisWaitMinMs : lower;
+
+    w = (table > lower) ? table : lower;
+    if (bc->eisWaitP10 != 0u)
+    {
+        f = ((uint32_t)bc->eisWaitP10 * MS_PER_S * CENTI_PER_UNIT) /
+            (TENTHS_PER_UNIT * EIS_FreqCentiHz(index)) + bc->eisWaitExtraMs;
+        if (f < lower)
+            f = lower;
+        if (f < w)
+            w = f;
+    }
+    return w;
 }
 
 static uint16_t CfgRegister(uint8_t index)
@@ -272,6 +311,8 @@ void EIS_Process(void)
         avg = 0u;
         sumRe = sumIm = 0.0f;
         waitMs = MeasWaitMs(freq);
+        waitUsedMs[freq] = (uint16_t)waitMs;
+        pauseMs = IsFastRange(freq) ? BmConfig_Get()->eisPauseFastMs : AVERAGE_PAUSE_MS;
         state = ST_MEAS_START;
         break;
 
@@ -311,7 +352,7 @@ void EIS_Process(void)
         break;
 
     case ST_PAUSE:
-        if ((HAL_GetTick() - tick) < AVERAGE_PAUSE_MS)
+        if ((HAL_GetTick() - tick) < pauseMs)
             break;
         if (avg < cfg.averages)
         {
@@ -340,6 +381,13 @@ uint8_t EIS_HasResults(void)               { return resValid; }
 uint8_t EIS_GetProgress(void)              { return (state != ST_IDLE) ? freq : EIS_PROGRESS_IDLE; }
 Eis_Result_t EIS_GetLastResult(void)       { return lastResult; }
 const Eis_Config_t *EIS_GetLastConfig(void){ return &cfg; }
+
+uint16_t EIS_GetWaitMs(uint8_t index)
+{
+    return (index < EIS_NUM_FREQ) ? waitUsedMs[index] : 0u;
+}
+
+
 
 uint8_t EIS_GetResult(uint8_t index, int32_t *reUOhm, int32_t *imUOhm)
 {

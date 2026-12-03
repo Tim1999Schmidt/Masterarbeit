@@ -7,9 +7,15 @@
  * Measurement procedure, frequency table, waiting times and register contents
  * are those of the Zellhalter firmware (EIS_Messung / Sweep_Messung):
  *   wake-up, enumeration, sleep timer off -> per frequency: ZMEAS_CFG,
- *   ZMEAS_AMPLITUDE -> per average: start, wait (100 ms .. 4.5 s depending on the
- *   frequency, longer if the measuring time requires it), stop, read magnitude + phase, accumulate, 200 ms pause ->
- *   chain back to sleep.
+ *   ZMEAS_AMPLITUDE -> per average: start, wait, stop, read magnitude + phase,
+ *   accumulate, 200 ms pause -> chain back to sleep.
+ * Waiting time and pause (settings in flash, console "ewait", see bm_config.h):
+ * fast range (7812.5 .. 69.75 Hz): minimum waiting time (default 100 ms) and pause
+ * (default 200 ms); below: 3.5 excitation periods + 500 ms, never longer than the
+ * fixed time of the Zellhalter firmware (100 ms .. 4.5 s), pause 200 ms. Always at
+ * least 1.25 x (measuring time, at least 3 periods). The TLE9010 measures 3 periods
+ * + 0.3 .. 0.6 s at low frequencies and keeps drawing about its peak current until
+ * the stop command, so the shorter wait mainly removes this idle current.
  * The sweep no longer blocks: EIS_Process() advances it from the main loop, so
  * the I2C slave, the console and the other measurements keep running.
  *
@@ -103,6 +109,9 @@ uint32_t EIS_FreqCentiHz(uint8_t index);
 /* Result of a frequency of the last completed sweep. Returns 0 if that index
  * was not part of it (or no sweep completed yet). Interrupt-safe (I2C ISR). */
 uint8_t EIS_GetResult(uint8_t index, int32_t *reUOhm, int32_t *imUOhm);
+
+/* Waiting time in ms used for this frequency in the last sweep (diagnostics). */
+uint16_t EIS_GetWaitMs(uint8_t index);
 
 /* Converts the two raw TLE9010 registers into Re/Im in uOhm (float). Exposed
  * for tests; used internally for every single measurement. */

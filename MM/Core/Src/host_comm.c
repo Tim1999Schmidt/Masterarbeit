@@ -20,7 +20,8 @@
 
 extern UART_HandleTypeDef huart2;   /* initialised by MX_USART2_UART_Init() in main.c */
 
-#define MM_FIRMWARE_VERSION   "1.1"   /* 1.1: preconditioning sweep (EIS field <precond>) */
+#define MM_FIRMWARE_VERSION   "1.3"   /* 1.1: preconditioning sweep (EIS field <precond>),
+                                         * 1.3: preconditioning with 2 averages, 50 ms */
 
 #define UART_IRQ_PRIORITY     2u
 #define RX_BUF_SIZE         256u      /* power of two */

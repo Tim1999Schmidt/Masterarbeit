@@ -77,11 +77,12 @@
 
 #define STACK_MAX_VOLTAGE_DIFF_MV   50      /* same limit as the Zellhalter firmware */
 
-/* preconditioning sweep: always all frequencies, 1 average, 50 ms measuring time
- * (amplitude and waveform as in the job) */
+/* preconditioning sweep: always all frequencies, 2 averages, 50 ms measuring time
+ * (amplitude and waveform as in the job). What sets the operating point is the time the
+ * DC offset of the excitation flows (time constant ~30 s); 2 averages give ~85 s. */
 #define EIS_PRECOND_F_START         0u
 #define EIS_PRECOND_F_STOP          BM_FREQ_INDEX_MAX
-#define EIS_PRECOND_AVERAGES        BM_AVERAGES_MIN
+#define EIS_PRECOND_AVERAGES        2u
 #define EIS_PRECOND_MEAS_TIME       BM_MEAS_TIME_DEFAULT
 #define EIS_PRECOND_OFF             0u
 #define EIS_PRECOND_ON              1u

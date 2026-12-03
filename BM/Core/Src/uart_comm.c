@@ -38,6 +38,7 @@
 #define EIS_CMD_ARGS_MAX      7u      /* ... [time] (measuring time index, default 50 ms) */
 #define EIS_ARG_MEAS_TIME     6u      /* argument index of the optional measuring time */
 #define RD_CMD_ARGS           2u      /* rd node reg */
+#define EWAIT_CMD_ARGS        4u      /* ewait periods_x10 extra_ms min_ms pause_ms */
 
 static volatile uint8_t  rxBuf[RX_BUF_SIZE];
 static volatile uint8_t  rxHead, rxTail;
@@ -155,6 +156,7 @@ static void PrintResultLine(uint8_t idx)
     PutCenti((int32_t)EIS_FreqCentiHz(idx));
     PutKV(";", re);
     PutKV(";", im);
+    PutKV(";", (int32_t)EIS_GetWaitMs(idx));
     Put("\r\n");
 }
 
@@ -292,7 +294,7 @@ static void ProcessLine(char *cmd)
             Put("ERR no results\r\n");
             return;
         }
-        Put("OK RES;idx;f_Hz;re_uOhm;im_uOhm\r\n");
+        Put("OK RES;idx;f_Hz;re_uOhm;im_uOhm;t_wait_ms\r\n");
         resPrint = EIS_GetLastConfig()->fStart;   /* printed piece by piece in UartComm_Update() */
     }
     else if (strcmp(cmd, "addr") == 0)
@@ -388,6 +390,36 @@ static void ProcessLine(char *cmd)
         }
         Put("\r\n");
     }
+    else if (strcmp(cmd, "ewait") == 0)
+    {
+        if (n == EWAIT_CMD_ARGS)
+        {
+            if (EIS_IsBusy() ||
+                !(a[0] == 0 || (a[0] >= (int32_t)BM_EIS_WAIT_P10_MIN && a[0] <= (int32_t)BM_EIS_WAIT_P10_MAX)) ||
+                a[1] < 0 || a[1] > (int32_t)BM_EIS_WAIT_EXTRA_MAX_MS ||
+                a[2] < (int32_t)BM_EIS_WAIT_MIN_MIN_MS || a[2] > (int32_t)BM_EIS_WAIT_MIN_MAX_MS ||
+                a[3] < 0 || a[3] > (int32_t)BM_EIS_PAUSE_FAST_MAX_MS)
+            {
+                Put("ERR ewait <p10: 0|30..100> <extra: 0..3000> <min: 20..250> <pause: 0..1000>, not during a sweep\r\n");
+                return;
+            }
+            c->eisWaitP10     = (uint8_t)a[0];
+            c->eisWaitExtraMs = (uint16_t)a[1];
+            c->eisWaitMinMs   = (uint8_t)a[2];
+            c->eisPauseFastMs = (uint16_t)a[3];
+            if (!BmConfig_Save()) { App_SetError(APP_ERR_FLASH); ReplyError(APP_ERR_FLASH); return; }
+        }
+        else if (n != 0)
+        {
+            Put("ERR ewait <p10> <extra ms> <min ms> <pause ms>\r\n");
+            return;
+        }
+        PutKV("OK ewait=", (int32_t)c->eisWaitP10);
+        PutKV(";", (int32_t)c->eisWaitExtraMs);
+        PutKV(";", (int32_t)c->eisWaitMinMs);
+        PutKV(";", (int32_t)c->eisPauseFastMs);
+        Put("\r\n");
+    }
     else if (strcmp(cmd, "log") == 0)
     {
         if (n == 1)
@@ -400,7 +432,7 @@ static void ProcessLine(char *cmd)
     }
     else
     {
-        Put("ERR ? s m conz imax eis abort res addr neis izero ucal recal clear rd log\r\n");
+        Put("ERR ? s m conz imax eis abort res ewait addr neis izero ucal recal clear rd log\r\n");
     }
 }
 

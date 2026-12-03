@@ -12,6 +12,11 @@
  *   iZeroMv   ADC voltage of the current path at 0 A (current zero calibration)
  *   uCorrPpm  correction of the cell voltage measurement in ppm (divider
  *             tolerance), set with "ucal <reference mV>"
+ *   eisWait*  timing of the EIS sweep (eis.c), set with "ewait": waiting time
+ *             per single measurement p10/10 periods + extra ms, minimum waiting
+ *             time and pause after a measurement in the fast range (<= 69.75 Hz
+ *             table range of 100 ms); stored in the formerly reserved halfwords
+ *             of the record (unprogrammed 0xFF.. = defaults, no new record version)
  *
  * The page used is the last 2 KB page of the 32 KB flash (page 15,
  * 0x08007800..0x08007FFF). It is excluded from the program in the linker
@@ -47,12 +52,27 @@
 #define BM_U_CORR_MAX_PPM     30000    /* +-3 %: more than two 1 % divider resistors can explain */
 #define BM_U_CAL_MIN_MV       2000     /* plausible reference voltage for "ucal" */
 #define BM_U_CAL_MAX_MV       5000
+/* EIS timing ("ewait"); defaults = values verified so far */
+#define BM_DEFAULT_EIS_WAIT_P10       35u    /* 3.5 excitation periods ... */
+#define BM_DEFAULT_EIS_WAIT_EXTRA_MS  500u   /* ... + 500 ms (verified against the fixed times) */
+#define BM_DEFAULT_EIS_WAIT_MIN_MS    100u   /* fast range: Zellhalter value */
+#define BM_DEFAULT_EIS_PAUSE_FAST_MS  200u   /* fast range: Zellhalter value */
+#define BM_EIS_WAIT_P10_MIN           30u    /* 0 = fixed Zellhalter table, else 30..100 */
+#define BM_EIS_WAIT_P10_MAX           100u
+#define BM_EIS_WAIT_EXTRA_MAX_MS      3000u
+#define BM_EIS_WAIT_MIN_MIN_MS        20u    /* minimum waiting time 20..250 ms (never below the */
+#define BM_EIS_WAIT_MIN_MAX_MS        250u   /* measuring time / 3 periods, see eis.c) */
+#define BM_EIS_PAUSE_FAST_MAX_MS      1000u
 typedef struct
 {
     uint8_t i2cAddr;      /* BM_I2C_ADDR_MIN..BM_I2C_ADDR_MAX */
     uint8_t numEis;       /* BM_NUM_EIS_CELL_ONLY or BM_NUM_EIS_WITH_STACK */
     int16_t iZeroMv;      /* mV at the ADC for 0 A (default 1650 until "izero" is stored) */
     int16_t uCorrPpm;     /* cell voltage correction: U = U_measured * (1 + uCorrPpm / 1e6) */
+    uint8_t  eisWaitP10;      /* waiting time: eisWaitP10 / 10 excitation periods ... (0 = fixed table) */
+    uint8_t  eisWaitMinMs;    /* minimum waiting time in the fast range */
+    uint16_t eisWaitExtraMs;  /* ... + eisWaitExtraMs */
+    uint16_t eisPauseFastMs;  /* pause after a single measurement in the fast range */
 } BmConfig_t;
 
 /* Loads the settings from flash (defaults if the page is empty / invalid). */
@@ -64,7 +84,7 @@ BmConfig_t *BmConfig_Get(void);
 /* Writes the RAM copy to flash (erase + program, ~25 ms, CPU stalls meanwhile).
  * Does nothing if the flash already holds exactly these values, so repeated
  * calls do not wear the flash (STM32C0: >= 10000 erase cycles per page).
- * Only the console commands addr / neis / izero / ucal call it - never the normal
+ * Only the console commands addr / neis / izero / ucal / ewait call it - never the normal
  * operation. Returns 1 on success. */
 uint8_t BmConfig_Save(void);
 

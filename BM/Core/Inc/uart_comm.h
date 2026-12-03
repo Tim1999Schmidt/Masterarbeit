@@ -26,7 +26,15 @@
  *                           0..7 = 25, 50, 100 .. 3200 ms (without: 1 = 50 ms)
  *   abort                   stop the sweep
  *   res                     results of the last sweep:
- *                           RES;idx;f_Hz;re_uOhm;im_uOhm
+ *                           RES;idx;f_Hz;re_uOhm;im_uOhm;t_wait_ms
+ *                           (t_wait_ms: waiting time per single measurement used)
+ *   ewait [p10 ms min pause] show / set the EIS timing (stored in flash, active
+ *                           with the next sweep): waiting time per measurement
+ *                           p10/10 excitation periods + ms below 69.75 Hz (p10 = 0:
+ *                           fixed Zellhalter times), min = minimum waiting time and
+ *                           pause = pause after a measurement in the fast range
+ *                           (7812.5 .. 69.75 Hz); defaults 35 500 100 200;
+ *                           Zellhalter behaviour: 0 0 100 200
  *   addr [0x08..0x77]       show / set the I2C address (stored in flash, active at once)
  *   neis [1|2]              show / set the number of TLE9010 (2 only on the first BM)
  *   izero                   current zero calibration (no current may flow!), stored

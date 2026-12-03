@@ -30,7 +30,7 @@ function MM_GUI()
 %                   Schrittliste als Tabelle oder Text einstellbar; alte Temperaturprofile werden
 %                   beim Laden umgewandelt.
 %   - Vorlaufmessung (Haken im EIS-Panel, Standard an): direkt vor jeder Messung eines Ziels ein
-%     voller Sweep (alle Frequenzen, Mittelung 1, 50 ms, Amplitude/Signalform wie die Messung),
+%     voller Sweep (alle Frequenzen, Mittelung 2, 50 ms, Amplitude/Signalform wie die Messung),
 %     damit sich der Arbeitspunkt der Zelle (Gleichanteil der Anregung) einstellt; die Daten
 %     landen im Unterordner <Dateiname>_Vorlauf des Messauftrags
 %   - Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden, n-mal oder bis Abbruch;
@@ -85,8 +85,8 @@ function MM_GUI()
     PRECOND_DEFAULT           = 1;      % Haken standardmaessig gesetzt
     PRECOND_F_START           = 0;      % voller Sweep (wie EIS_PRECOND_* in eis_sequencer.h)
     PRECOND_F_STOP            = 51;
-    PRECOND_AVERAGES          = 1;
-    PRECOND_MEAS_TIME_ITEM    = 2;      % 50 ms (Listeneintrag von MEAS_TIME_TEXT)
+    PRECOND_AVERAGES          = 2;      % wie EIS_PRECOND_AVERAGES im MM
+    PRECOND_MEAS_TIME_ITEM    = 2;      % 50 ms (Listeneintrag von MEAS_TIME_TEXT), wie EIS_PRECOND_MEAS_TIME im MM
     PRECOND_SUBFOLDER_SUFFIX  = 'Vorlauf';   % Unterordner <Dateiname>_Vorlauf im Ordner des Auftrags
     CELL_RAIL_LABEL           = 'an Rail';   % Zusatz in Log, Legende und Messobjekt
     EISBEGIN_FIELD_ON_RAIL    = 10;     % EISBEGIN;target;...;stackMask;onRail
@@ -418,7 +418,7 @@ function MM_GUI()
     hPrecond = uicontrol(pEis, 'Style', 'checkbox', 'String', PRECOND_TEXT, 'Value', PRECOND_DEFAULT, ...
         'Units', 'normalized', 'Position', [0.77 0.48 0.22 0.09], 'TooltipString', ...
         sprintf(['Direkt vor der Messung jedes Ziels (Zelle bzw. Stack) läuft in derselben\n' ...
-                 'Schaltkonfiguration ein voller Sweep über alle Frequenzen (Mittelung 1, 50 ms,\n' ...
+                 'Schaltkonfiguration ein voller Sweep über alle Frequenzen (Mittelung 2, 50 ms,\n' ...
                  'Amplitude und Signalform wie die Messung). Der Gleichanteil der Anregung stellt\n' ...
                  'den Arbeitspunkt der Zelle ein (sonst ist die erste Messung nach einer Pause\n' ...
                  'im ohmschen Anteil ca. 0,8 %% niedriger). Die Vorlaufdaten werden im Unterordner\n' ...
