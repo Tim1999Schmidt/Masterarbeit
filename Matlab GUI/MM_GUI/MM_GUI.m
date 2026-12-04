@@ -34,7 +34,18 @@ function MM_GUI()
 %     damit sich der Arbeitspunkt der Zelle (Gleichanteil der Anregung) einstellt; die Daten
 %     landen im Unterordner <Dateiname>_Vorlauf des Messauftrags
 %   - Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden, n-mal oder bis Abbruch;
-%     Intervall 0 min = Dauermessung (naechste Messung direkt im Anschluss)
+%     Einheit des Intervalls waehlbar (ms, s, min, h); Intervall 0 = Dauermessung (naechste
+%     Messung direkt im Anschluss); Speicherung als eigene Datei je Messung oder als Gesamtdatei
+%     je Ziel mit allen Messungen der Reihe (EIS_Gesamtdatei_anhaengen); Vorlauf in der Reihe
+%     vor jeder Messung, nur vor der ersten oder automatisch (Entscheidung nach der ersten
+%     Messung anhand der gemessenen Dauern, siehe intervalDecidePrecond)
+%   - Schaubild "Verschaltung": Zellen an der Rail je nach CONNECT_Z (aus STAT, jede Sekunde)
+%   - Temperaturverlauf der Automatik: Vorschau der Schrittliste (Sollwerte in Ablaufreihenfolge,
+%     ohne Zeitachse) im Editor und im Fenster "Verlauf ..."; dort ab dem Start live Soll, Regel-
+%     temperatur des PM und Tab-Sensor ueber der Zeit, am Ende als .txt/.png/.fig gespeichert
+%   - Rechts wahlweise Nyquist-Plot oder Temperaturverlauf (Knoepfe ueber dem Diagramm); in der
+%     Automatik Temperaturverlauf, waehrend einer EIS-Messung und VIEW_NYQUIST_HOLD_S danach
+%     automatisch der Nyquist-Plot (Messpunkte erscheinen einzeln, sobald sie da sind)
 %
 % Protokoll: siehe MM/Core/Inc/host_comm.h
 %
@@ -116,6 +127,10 @@ function MM_GUI()
     AUTO_CRITERION_PM         = 2;      % Listeneintrag: Istwert der PM-Regelung
     AUTO_LOG_FILE             = 'Ablauf.txt';          % im Ordner des Automatiklaufs
     AUTO_PROFILE_FILE         = 'Schrittliste.txt';
+    AUTO_HISTORY_FILE         = 'Temperaturverlauf.txt';   % Aufzeichnung der Automatik (im Ordner des Laufs)
+    AUTO_HISTORY_PLOT         = 'Temperaturverlauf';       % Diagramm am Ende: .png und .fig
+    AUTO_HISTORY_SAVE_S       = 600;    % Aufzeichnung zusaetzlich alle 10 min speichern (Absturz der GUI)
+    AUTO_HISTORY_PNG_DPI      = 150;
     % Schritttypen der Automatik (Code in autoProgram, Text in Tabelle / Liste)
     STEP_TEMP                 = 'TEMP';
     STEP_WAIT                 = 'WAIT';
@@ -131,10 +146,27 @@ function MM_GUI()
     MINUTES_PER_HOUR          = 60;
     PROGRAM_SUMMARY_MAX_STEPS = 6;      % so viele Schritte zeigt die Kurzuebersicht
     % Intervallmessung (nur Manuell)
-    INTERVAL_DEFAULT_MIN      = 10;
+    INTERVAL_DEFAULT_VALUE    = 10;     % in der Standardeinheit INTERVAL_DEFAULT_UNIT
+    INTERVAL_UNITS            = {'ms', 's', 'min', 'h'};
+    INTERVAL_UNIT_SECONDS     = [1e-3, 1, 60, 3600];   % Sekunden je Einheit (gleiche Reihenfolge)
+    INTERVAL_DEFAULT_UNIT     = 3;      % Index in INTERVAL_UNITS: min
     INTERVAL_COUNT_ENDLESS    = 0;      % Anzahl 0 = bis "Abbrechen"
-    INTERVAL_CONTINUOUS_MIN   = 0;      % Intervall 0 min = Dauermessung (naechste Messung direkt im Anschluss)
-    INTERVAL_TICK_S           = 1;
+    INTERVAL_CONTINUOUS       = 0;      % Intervall 0 = Dauermessung (naechste Messung direkt im Anschluss)
+    INTERVAL_TICK_S           = 0.1;    % Pruefintervall: Startzeit auf 0,1 s genau (auch fuer s / ms)
+    INTERVAL_FILE_TEXT        = {'Datei je Messung', 'Gesamtdatei'};
+    INTERVAL_FILE_SINGLE      = 1;      % Index in INTERVAL_FILE_TEXT: eigene Datei (und Ordner) je Messung
+    INTERVAL_FILE_TOTAL       = 2;      % eine Datei je Ziel fuer alle Messungen der Reihe
+    INTERVAL_FILE_DEFAULT     = INTERVAL_FILE_SINGLE;
+    % Vorlauf in einer Intervall-/Dauermessung (nur wirksam mit Haken "Vorlaufmessung")
+    PRECOND_MODE_TEXT         = {'vor jeder Messung', 'nur vor der ersten', 'automatisch'};
+    PRECOND_MODE_EACH         = 1;      % Index in PRECOND_MODE_TEXT
+    PRECOND_MODE_FIRST        = 2;
+    PRECOND_MODE_AUTO         = 3;
+    PRECOND_MODE_DEFAULT      = PRECOND_MODE_AUTO;
+    % automatisch: Vorlauf vor jeder Messung nur, wenn Vorlauf + Messung + Reserve ins Intervall
+    % passen und die Ruhezeit zwischen zwei Messungen laenger als INTERVAL_REST_MAX_S ist
+    INTERVAL_REST_MAX_S       = 30;     % Schaetzung (Zeitkonstante des Arbeitspunkts ~30 s), messtechnisch pruefen
+    INTERVAL_TIMING_RESERVE_S = 5;      % Reserve fuer Schwankungen der Mess- und Kommunikationsdauer
     AUTO_ANSWER_REPEAT        = 'Wiederholen';
     AUTO_ANSWER_ABORT         = 'Automatik abbrechen';
     AUTO_ANSWER_OFF_NOW       = 'Sofort ausschalten';
@@ -142,7 +174,29 @@ function MM_GUI()
     SECONDS_PER_MINUTE        = 60;
     PROFILE_T_MIN_DEGC        = 0;      % Sollwertbereich des PM (pm_regs.h: 0..5000 cdegC)
     PROFILE_T_MAX_DEGC        = 50;
-    PROFILE_FIG_SIZE_PX       = [1100 640];
+    PROFILE_FIG_SIZE_PX       = [1300 660];
+    % Temperaturverlauf: Vorschau der Schrittliste (ohne Zeitachse) und Live-Fenster "Verlauf ..."
+    AUTO_PLOT_FIG_SIZE_PX     = [950 520];
+    AUTO_PLOT_PERIOD_S        = 5;      % Live-Fenster: so oft neu zeichnen (Aufzeichnung jede Sekunde)
+    AUTO_HIST_CHUNK           = 3600;   % Aufzeichnung: Speicher in Bloecken dieser Zeilenzahl erweitern
+    PLAN_MAX_STEPS            = 100000; % Schutz gegen Endlosschleifen beim Ausrollen der Schrittliste
+    PLAN_MAX_TICK_LABELS      = 40;     % Vorschau: bis zu so vielen Schritten jede Schrittnummer beschriften
+    PLAN_HOURS_FROM_MIN       = 180;    % Live: Zeitachse in h statt min, wenn der Verlauf laenger ist
+    PLAN_Y_MARGIN_K           = 2;      % Rand der Temperaturachse ueber/unter den Werten
+    PLAN_COLOR_EIS            = [0.5 0.5 0.5];
+    PLAN_COLOR_EIS_AREA       = [0.88 0.88 0.88];   % Live: Dauer einer EIS-Messung grau hinterlegt
+    PLAN_COLOR_NOW            = [0.85 0 0];
+    PLAN_FONT_SMALL           = 7;
+    PLAN_LINE_W_IST           = 1.5;    % gemessene Temperaturen
+    PLAN_LINE_W_SOLL          = 2.0;    % Solltemperatur: breit ...
+    PLAN_LIGHTEN_SOLL         = 0.45;   % ... und im Live-Fenster aufgehellt (Anteil Weiss)
+    PLAN_STYLE_PM             = '-';    % Regeltemperatur des PM (T Ist, meist PT1000): dunkel, durchgezogen
+    PLAN_STYLE_TAB            = '--';   % Tab-Sensor des BM: gestrichelt
+    PLOT_MAX_POINTS           = 2000;   % Temperaturverlauf: hoechstens so viele Punkte je Kurve zeichnen
+    VIEW_NYQUIST_HOLD_S       = 10;     % Automatik: Nyquist-Plot nach einer Messung so lange zeigen
+    PLOT_AREA_POS             = [0.50 0.37 0.495 0.59];    % rechter Diagrammbereich (Figure)
+    PLOT_AXES_POS_IN_AREA     = [0.10 0.085 0.87 0.88];    % Achsen im Diagrammbereich
+    LOG_MAX_LINES             = 1000;   % Log-Fenster: aeltere Zeilen werden verworfen
     PROFILE_SEL_MARK          = ' ◄';   % Zusatz am Zeilennamen des markierten Schritts
     PROFILE_INSERT_BEFORE     = -1;     % Richtung fuer profileInsertStep / profileMoveStep
     PROFILE_INSERT_AFTER      = 1;
@@ -150,7 +204,8 @@ function MM_GUI()
     COLOR_TEXT_OK             = [0 0.45 0];
 
     % letzte Statuswerte je Board (time = Empfangszeitpunkt, fuer die Automatik)
-    BM_LAST_EMPTY = struct('u', {}, 't', {}, 'tValid', {}, 'online', {}, 'time', {});
+    BM_LAST_EMPTY = struct('u', {}, 't', {}, 'tValid', {}, 'online', {}, 'time', {}, ...
+                           'conz', {}, 'eisActive', {}, 'numEis', {});
     PM_LAST_EMPTY = struct('tAct', {}, 'tPt', {}, 'tSet', {}, 'online', {}, 'error', {}, 'time', {});
 
     % Zellenuebersicht: Zeilen {Schluessel, Beschriftung}; Schluessel mit '#' = Abschnittsueberschrift
@@ -188,6 +243,27 @@ function MM_GUI()
     COLOR_STATE_ERROR    = [1.00 0.82 0.82];
     COLOR_STATE_OFFLINE  = [0.85 0.85 0.85];
     COLOR_NO_BOARD       = [0.93 0.93 0.93];   % Zelle ohne BM bzw. PM
+    % Schaubild Verschaltung (Panel zwischen Nyquist-Plot und Log)
+    TOPO_PANEL_POS       = [0.50 0.23 0.495 0.135];
+    LOG_POS              = [0.50 0.005 0.495 0.22];
+    TOPO_X_LEFT          = 0.10;               % Achsenkoordinaten 0..1: Beginn der Rail (links: Beschriftung)
+    TOPO_X_RIGHT         = 0.98;
+    TOPO_Y_RAIL_PLUS     = 0.80;
+    TOPO_Y_RAIL_MINUS    = 0.14;
+    TOPO_Y_SWITCH_TOP    = 0.72;               % Schalter CONNECT_Z zwischen Rail + und Zelle
+    TOPO_Y_SWITCH_BOTTOM = 0.62;
+    TOPO_Y_CELL_PLUS     = 0.50;               % lange Platte (+)
+    TOPO_Y_CELL_MINUS    = 0.42;               % kurze Platte (-)
+    TOPO_CELL_HALF_W     = 0.025;              % halbe Breite der langen Platte (Anteil der Achsenbreite)
+    TOPO_SWITCH_OPEN_DX  = 0.03;               % offener Schalter: Auslenkung nach rechts
+    TOPO_LINE_W          = 1.5;
+    TOPO_PLATE_W         = 3;
+    TOPO_FONT            = 8;
+    TOPO_COLOR_ON        = [0 0.55 0];         % Zelle an der Rail (CONNECT_Z = 1)
+    TOPO_COLOR_OFF       = [0.45 0.45 0.45];   % getrennt
+    TOPO_COLOR_UNKNOWN   = [0.75 0.75 0.75];   % offline / noch kein Status
+    TOPO_COLOR_RAIL      = [0 0 0];
+    TOPO_COLOR_EIS       = [0.85 0.45 0];      % EIS-Messung laeuft auf diesem BM
     % Ueberstromgrenze an der Rail je BM (Betrag, Laden und Entladen; BMIMAX, nur im RAM des BM)
     RAIL_LIMIT_DEFAULT_A = 2.5;        % Standard des BM nach Reset
     RAIL_LIMIT_MIN_A     = 0.1;
@@ -259,6 +335,10 @@ function MM_GUI()
     intervalRun = struct('active', false, 'measuring', false);   % laufende Intervallmessung
     intervalTimer = [];
     profileEdit = struct('fig', []);         % Fenster des Profileditors
+    plotView     = 'nyquist';                % rechts angezeigt: 'nyquist' oder 'temp'
+    viewReturnAt = NaT;                      % Automatik: ab hier wieder Temperaturverlauf
+    tempPlot     = struct('ready', false);   % Grafikobjekte des Temperaturverlaufs (tempPlotInit)
+    tempPlotLast = NaT;
     meas       = containers.Map();           % laufende Messung je Ziel ('C1', 'S', ...)
     dataFolder = DEFAULT_DATA_FOLDER;
     if ~exist(dataFolder, 'dir')
@@ -351,7 +431,11 @@ function MM_GUI()
     uicontrol(pAuto, 'Style', 'pushbutton', 'String', 'Schritte bearbeiten ...', 'Units', 'normalized', ...
         'Position', [0.01 0.68 0.18 0.26], 'Callback', @(~, ~) openProfileEditor());
     hAutoSummary = uicontrol(pAuto, 'Style', 'text', 'String', 'keine Schrittliste', 'Units', 'normalized', ...
-        'Position', [0.20 0.68 0.79 0.22], 'HorizontalAlignment', 'left');
+        'Position', [0.20 0.68 0.62 0.22], 'HorizontalAlignment', 'left');
+    uicontrol(pAuto, 'Style', 'pushbutton', 'String', 'Temperaturverlauf', 'Units', 'normalized', ...
+        'Position', [0.83 0.68 0.16 0.26], 'Callback', @(~, ~) showPlotView('temp'), 'TooltipString', ...
+        sprintf(['Rechts den Temperaturverlauf zeigen: vor dem Start die Vorschau der Schrittliste,\n' ...
+                 'danach live Soll, Regeltemperatur des PM und Tab-Sensor.']));
     % Stabilitaetsbedingung: "Aenderung kleiner als <K> K in <min> min" bzw.
     % "Abweichung kleiner als <K> K fuer <min> min", dazu der ausgewertete Sensor
     hAutoStable = uicontrol(pAuto, 'Style', 'popupmenu', 'String', AUTO_STABLE_TEXT, 'Value', AUTO_STABLE_RATE, ...
@@ -439,33 +523,70 @@ function MM_GUI()
         'FontWeight', 'bold', 'Callback', @(~, ~) startEis());
     hAbort = uicontrol(pEis, 'Style', 'pushbutton', 'String', 'Abbrechen', 'Units', 'normalized', 'Position', [0.73 0.22 0.26 0.14], ...
         'Enable', 'off', 'Callback', @(~, ~) onEisAbortPressed());
-    % Intervallmessung (nur Manuell): Messung von Start zu Start alle <min>, <Anzahl>-mal (0 = bis Abbrechen)
+    % Intervallmessung (nur Manuell): Messung von Start zu Start alle <Wert> <Einheit>, <Anzahl>-mal
+    % (0 = bis Abbrechen)
     hIntEnable = uicontrol(pEis, 'Style', 'checkbox', 'String', 'Intervall alle', 'Value', 0, 'Units', 'normalized', ...
         'Position', [0.45 0.145 0.13 0.07], 'TooltipString', ...
         sprintf(['Nur im Modus Manuell: "Messung starten" misst wiederholt in festen Zeitabständen\n' ...
                  '(von Start zu Start; dauert eine Messung länger, folgt die nächste direkt danach).\n' ...
-                 'Intervall 0 min = Dauermessung: die nächste Messung startet direkt nach der vorigen.\n' ...
+                 'Intervall 0 = Dauermessung: die nächste Messung startet direkt nach der vorigen.\n' ...
+                 'Einheit des Intervalls: ms, s, min oder h (Startzeit auf 0,1 s genau).\n' ...
                  'Alle Messungen landen in einem Ordner <Dateiname>_Intervall_<Zeit> bzw. _Dauermessung_<Zeit>.\n' ...
                  '"Abbrechen" beendet die Reihe.']));
-    hIntMin = uicontrol(pEis, 'Style', 'edit', 'String', num2str(INTERVAL_DEFAULT_MIN), 'Units', 'normalized', ...
-        'Position', [0.58 0.145 0.06 0.07], 'TooltipString', 'Intervall in Minuten, 0 = Dauermessung');
-    uicontrol(pEis, 'Style', 'text', 'String', 'min, Anzahl:', 'Units', 'normalized', ...
-        'Position', [0.645 0.145 0.10 0.06], 'HorizontalAlignment', 'left');
+    uicontrol(pEis, 'Style', 'text', 'String', 'Vorlauf (Reihe):', 'Units', 'normalized', ...
+        'Position', [0.01 0.145 0.15 0.06], 'HorizontalAlignment', 'left');
+    hPrecondMode = uicontrol(pEis, 'Style', 'popupmenu', 'String', PRECOND_MODE_TEXT, 'Value', PRECOND_MODE_DEFAULT, ...
+        'Units', 'normalized', 'Position', [0.16 0.145 0.26 0.07], 'TooltipString', ...
+        sprintf(['Vorlaufmessung bei einer Intervall-/Dauermessung (nur mit Haken "Vorlaufmessung"):\n' ...
+                 'vor jeder Messung: Vorlauf vor jeder Messung der Reihe.\n' ...
+                 'nur vor der ersten: Vorlauf nur vor der ersten Messung.\n' ...
+                 'automatisch: die erste Messung läuft mit Vorlauf und misst dessen Dauer t_V und die\n' ...
+                 'Messdauer t_M. Passen t_V + t_M + %g s ins Intervall und ruht die Zelle zwischen zwei\n' ...
+                 'Messungen länger als %g s, folgt vor jeder Messung ein Vorlauf, sonst keiner mehr.\n' ...
+                 'Ein Vorlauf startet jeweils so früh, dass die Messung selbst im Intervall beginnt.'], ...
+                INTERVAL_TIMING_RESERVE_S, INTERVAL_REST_MAX_S));
+    hIntValue = uicontrol(pEis, 'Style', 'edit', 'String', num2str(INTERVAL_DEFAULT_VALUE), 'Units', 'normalized', ...
+        'Position', [0.58 0.145 0.055 0.07], 'TooltipString', 'Intervall in der gewählten Einheit, 0 = Dauermessung');
+    hIntUnit = uicontrol(pEis, 'Style', 'popupmenu', 'String', INTERVAL_UNITS, 'Value', INTERVAL_DEFAULT_UNIT, ...
+        'Units', 'normalized', 'Position', [0.64 0.145 0.07 0.07], 'TooltipString', 'Einheit des Intervalls');
+    uicontrol(pEis, 'Style', 'text', 'String', 'Anzahl:', 'Units', 'normalized', ...
+        'Position', [0.715 0.145 0.06 0.06], 'HorizontalAlignment', 'left');
     hIntCount = uicontrol(pEis, 'Style', 'edit', 'String', num2str(INTERVAL_COUNT_ENDLESS), 'Units', 'normalized', ...
-        'Position', [0.75 0.145 0.06 0.07], 'TooltipString', 'Zahl der Messungen, 0 = bis "Abbrechen"');
-    uicontrol(pEis, 'Style', 'text', 'String', '(0 = bis Abbrechen)', 'Units', 'normalized', ...
-        'Position', [0.815 0.145 0.18 0.06], 'HorizontalAlignment', 'left');
+        'Position', [0.775 0.145 0.05 0.07], 'TooltipString', 'Zahl der Messungen, 0 = bis "Abbrechen"');
+    hIntFile = uicontrol(pEis, 'Style', 'popupmenu', 'String', INTERVAL_FILE_TEXT, 'Value', INTERVAL_FILE_DEFAULT, ...
+        'Units', 'normalized', 'Position', [0.83 0.145 0.165 0.07], 'TooltipString', ...
+        sprintf(['Speicherung der Messreihe:\n' ...
+                 'Datei je Messung: eigene Datei (und Unterordner) für jede Messung.\n' ...
+                 'Gesamtdatei: je Ziel eine Datei <Dateiname>_<Ziel>_Gesamt.txt im Ordner der Reihe,\n' ...
+                 'jede Messung wird angehängt (je Frequenz eine Zeile mit Nr, Zeit, t, f, Re, Im,\n' ...
+                 'Zellspannung, Tab- und PM-Temperatur); Vorlauf in *_Vorlauf_Gesamt.txt.']));
     hProgress = uicontrol(pEis, 'Style', 'text', 'String', 'keine Messung aktiv', 'Units', 'normalized', ...
         'Position', [0.01 0.02 0.98 0.12], 'HorizontalAlignment', 'left', 'FontWeight', 'bold');
 
     % Nyquist-Plot und Log
-    ax = axes(fig, 'Units', 'normalized', 'Position', [0.55 0.42 0.43 0.54]);
+    % rechter Diagrammbereich: Nyquist-Plot oder Temperaturverlauf (je ein Panel, eines sichtbar)
+    pNyquist = uipanel(fig, 'BorderType', 'none', 'Units', 'normalized', 'Position', PLOT_AREA_POS);
+    ax = axes(pNyquist, 'Units', 'normalized', 'Position', PLOT_AXES_POS_IN_AREA);
     grid(ax, 'on'); hold(ax, 'on'); axis(ax, 'equal');
     xlabel(ax, 'Re(Z) [m\Omega]'); ylabel(ax, '-Im(Z) [m\Omega]'); title(ax, 'Nyquist');
+    pTempView = uipanel(fig, 'BorderType', 'none', 'Units', 'normalized', 'Position', PLOT_AREA_POS, 'Visible', 'off');
+    axT = axes(pTempView, 'Units', 'normalized', 'Position', PLOT_AXES_POS_IN_AREA);
+    hViewNyquist = uicontrol(fig, 'Style', 'togglebutton', 'String', 'Nyquist', 'Value', 1, 'Units', 'normalized', ...
+        'Position', [0.55 0.962 0.08 0.032], 'Callback', @(~, ~) showPlotView('nyquist'));
+    hViewTemp = uicontrol(fig, 'Style', 'togglebutton', 'String', 'Temperaturverlauf', 'Value', 0, 'Units', 'normalized', ...
+        'Position', [0.635 0.962 0.11 0.032], 'Callback', @(~, ~) showPlotView('temp'), 'TooltipString', ...
+        'In der Automatik wechselt die Anzeige selbst: während einer EIS-Messung Nyquist, sonst Temperaturverlauf');
     uicontrol(fig, 'Style', 'pushbutton', 'String', 'Diagramm speichern', 'Units', 'normalized', ...
-        'Position', [0.885 0.962 0.105 0.032], 'TooltipString', 'Nyquist-Diagramm als PNG, PDF oder MATLAB-Figure speichern', ...
+        'Position', [0.885 0.962 0.105 0.032], 'TooltipString', 'angezeigtes Diagramm als PNG, PDF oder MATLAB-Figure speichern', ...
         'Callback', @(~, ~) saveNyquist());
-    hLog = uicontrol(fig, 'Style', 'listbox', 'Units', 'normalized', 'Position', [0.50 0.005 0.495 0.36], ...
+    % Schaubild Verschaltung: Rail +/-, je Zelle Schalter CONNECT_Z und Zelle
+    pTopo = uipanel(fig, 'Title', 'Verschaltung (CONNECT_Z)', 'Units', 'normalized', 'Position', TOPO_PANEL_POS);
+    hTopo = axes(pTopo, 'Units', 'normalized', 'Position', [0 0 1 1], 'XLim', [0 1], 'YLim', [0 1], ...
+                 'Visible', 'off', 'HitTest', 'off');
+    hold(hTopo, 'on');
+    topoSignature = '';
+    railState = [NaN NaN];                         % [Balancing ein, Maske] aus der MM-Zeile von STAT
+    hLog = uicontrol(fig, 'Style', 'listbox', 'Units', 'normalized', 'Position', LOG_POS, ...
         'FontName', 'Consolas', 'FontSize', 8, 'Max', 2, 'Min', 0, 'String', {});
 
     % waehrend der Automatik gesperrt: alles, was den laufenden Ablauf veraendern wuerde
@@ -477,7 +598,8 @@ function MM_GUI()
     % waehrend einer Intervallmessung gesperrt: Einstellungen der Messreihe und die Betriebsart
     intervalLockHandles = [hModeManual, hModeAuto, hBmAddr, hPmAddr, hListApply, hListSave, hScan, ...
                            hTarget, hFstart, hFstop, hAmp, hWave, hAvg, hMeasTime, hFolder, hFolderBtn, ...
-                           hFilename, hComment, hPrecond, hCellRail, hIntEnable, hIntMin, hIntCount];
+                           hFilename, hComment, hPrecond, hCellRail, hIntEnable, hIntValue, hIntUnit, hIntCount, ...
+                           hIntFile, hPrecondMode];
     intervalTimer = timer('ExecutionMode', 'fixedSpacing', 'Period', INTERVAL_TICK_S, 'BusyMode', 'drop', ...
                           'TimerFcn', @(~, ~) intervalTick());
 
@@ -564,6 +686,9 @@ function MM_GUI()
         end
         device = [];
         setConnectedUi(false);
+        bmLast = BM_LAST_EMPTY;                    % Schaltzustand unbekannt
+        railState = [NaN NaN];
+        drawTopology();
         logMsg('Verbindung getrennt');
     end
 
@@ -645,6 +770,8 @@ function MM_GUI()
                 case "OK"
                     if f(2) ~= "STAT"          % zyklische Abfrage nicht protokollieren
                         logMsg(['<<< ' char(rxLine)]);
+                    else
+                        drawTopology();        % alle BM-Zeilen dieser Abfrage sind da
                     end
                 otherwise
                     logMsg(['<<< ' char(rxLine)]);
@@ -667,6 +794,9 @@ function MM_GUI()
         bmLast(k).online = online;
         bmLast(k).tValid = online && bitand(status, BM_ST_TEMP_VALID) ~= 0;
         bmLast(k).time   = datetime('now');
+        bmLast(k).conz      = str2double(f(12));
+        bmLast(k).eisActive = online && str2double(f(11)) ~= PROGRESS_IDLE;
+        bmLast(k).numEis    = str2double(f(10));
         [stateText, stateColor] = bmState(online, status, err, str2double(f(11)));
         setGrid('bmState', k, stateText, stateColor);
         if ~online
@@ -754,7 +884,99 @@ function MM_GUI()
             noAddr = nowNoAddr;
         end
         updateEisButtons(str2double(f(2)) == 1);
+        if numel(f) >= MM_FIELD_RAIL_MASK
+            railState = [str2double(f(MM_FIELD_RAIL_MASK - 1)), str2double(f(MM_FIELD_RAIL_MASK))];
+        end
         checkBalance(f);
+    end
+
+    % Schaubild Verschaltung: Rail + oben, Rail - unten, je Zelle ein Zweig mit Schalter
+    % (CONNECT_Z) und Zelle. Gruen = an der Rail, grau = getrennt, hellgrau gestrichelt = offline /
+    % unbekannt, "EIS" = auf diesem BM laeuft eine Messung. Vereinfacht: nur ein Schalter je Zweig
+    % gezeichnet. Neu gezeichnet nur, wenn sich etwas aendert (nach jeder STAT-Abfrage geprueft).
+    function drawTopology()
+        if ~isvalid(hTopo)
+            return;
+        end
+        n = numel(cfg.bmAddr);
+        state = nan(n, 4);                         % [online, conz, eisActive, numEis]
+        for k = 1:min(n, numel(bmLast))
+            b = bmLast(k);
+            if isfield(b, 'conz') && ~isempty(b.conz) && ~isempty(b.online)
+                state(k, :) = [b.online, b.conz, b.eisActive, b.numEis];
+            end
+        end
+        sig = sprintf('%d|%s|%s|%s', n, mat2str(state), mat2str(railState), strjoin(cellNames(1:min(n, numel(cellNames))), ','));
+        if strcmp(sig, topoSignature)
+            return;
+        end
+        topoSignature = sig;
+        cla(hTopo);
+        if n == 0
+            text(hTopo, 0.5, 0.5, 'keine BMs in der Boardliste', 'HorizontalAlignment', 'center', 'FontSize', TOPO_FONT);
+            return;
+        end
+        line(hTopo, [TOPO_X_LEFT TOPO_X_RIGHT], TOPO_Y_RAIL_PLUS * [1 1], 'Color', TOPO_COLOR_RAIL, 'LineWidth', TOPO_PLATE_W);
+        line(hTopo, [TOPO_X_LEFT TOPO_X_RIGHT], TOPO_Y_RAIL_MINUS * [1 1], 'Color', TOPO_COLOR_RAIL, 'LineWidth', TOPO_PLATE_W);
+        text(hTopo, 0.01, TOPO_Y_RAIL_PLUS, 'Rail +', 'FontSize', TOPO_FONT, 'FontWeight', 'bold');
+        text(hTopo, 0.01, TOPO_Y_RAIL_MINUS, 'Rail −', 'FontSize', TOPO_FONT, 'FontWeight', 'bold');
+        pitch = (TOPO_X_RIGHT - TOPO_X_LEFT) / n;
+        onRail = [];
+        for k = 1:n
+            x = TOPO_X_LEFT + (k - 0.5) * pitch;
+            online = state(k, 1) == 1;
+            closed = online && state(k, 2) == 1;
+            if ~online
+                col = TOPO_COLOR_UNKNOWN;  style = '--';
+            elseif closed
+                col = TOPO_COLOR_ON;       style = '-';
+                onRail(end + 1) = k; %#ok<AGROW>
+            else
+                col = TOPO_COLOR_OFF;      style = '-';
+            end
+            lw = {'Color', col, 'LineStyle', style, 'LineWidth', TOPO_LINE_W};
+            % Rail + -> fester Kontakt, Schalter, Zelle, Rail -
+            line(hTopo, [x x], [TOPO_Y_RAIL_PLUS TOPO_Y_SWITCH_TOP], lw{:});
+            if closed
+                line(hTopo, [x x], [TOPO_Y_SWITCH_TOP TOPO_Y_SWITCH_BOTTOM], lw{:});
+            else
+                line(hTopo, [x + TOPO_SWITCH_OPEN_DX x], [TOPO_Y_SWITCH_TOP TOPO_Y_SWITCH_BOTTOM], lw{:});
+            end
+            plot(hTopo, x, TOPO_Y_SWITCH_TOP, 'o', 'Color', col, 'MarkerSize', 3, 'MarkerFaceColor', col);
+            line(hTopo, [x x], [TOPO_Y_SWITCH_BOTTOM TOPO_Y_CELL_PLUS], lw{:});
+            line(hTopo, x + TOPO_CELL_HALF_W * [-1 1], TOPO_Y_CELL_PLUS * [1 1], 'Color', col, 'LineWidth', TOPO_LINE_W);
+            line(hTopo, x + TOPO_CELL_HALF_W / 2 * [-1 1], TOPO_Y_CELL_MINUS * [1 1], 'Color', col, 'LineWidth', TOPO_PLATE_W);
+            line(hTopo, [x x], [TOPO_Y_CELL_MINUS TOPO_Y_RAIL_MINUS], lw{:});
+            name = sprintf('Zelle %d', k);
+            if k <= numel(cellNames)
+                name = sprintf('%s\n%s', name, cellNames(k));
+            end
+            text(hTopo, x + TOPO_CELL_HALF_W * 1.4, (TOPO_Y_CELL_PLUS + TOPO_Y_CELL_MINUS) / 2, name, ...
+                 'FontSize', TOPO_FONT, 'Interpreter', 'none', 'Color', col);
+            if ~online
+                text(hTopo, x + TOPO_SWITCH_OPEN_DX * 1.3, TOPO_Y_SWITCH_TOP, 'offline', 'FontSize', TOPO_FONT, 'Color', col);
+            end
+            if online && state(k, 3) == 1
+                text(hTopo, x - TOPO_CELL_HALF_W * 1.4, (TOPO_Y_CELL_PLUS + TOPO_Y_CELL_MINUS) / 2, 'EIS', ...
+                     'FontSize', TOPO_FONT, 'FontWeight', 'bold', 'Color', TOPO_COLOR_EIS, 'HorizontalAlignment', 'right');
+            end
+            if online && state(k, 4) >= BM_NUM_EIS_WITH_STACK
+                text(hTopo, x, (1 + TOPO_Y_RAIL_PLUS) / 2, 'Stack-Chip', 'FontSize', TOPO_FONT - 1, ...
+                     'HorizontalAlignment', 'center', 'Color', TOPO_COLOR_OFF, 'FontAngle', 'italic');
+            end
+        end
+        % Zusammenfassung unten
+        if isempty(onRail)
+            summary = 'alle Zellen getrennt';
+        elseif numel(onRail) == 1
+            summary = sprintf('an der Rail: Zelle %d', onRail);
+        else
+            summary = sprintf('parallel an der Rail: Zelle %s', strjoin(arrayfun(@num2str, onRail, 'UniformOutput', false), ', '));
+        end
+        if ~isnan(railState(1))
+            summary = sprintf('%s   |   Balancing %s', summary, onOffText(railState(1) == 1));
+        end
+        text(hTopo, TOPO_X_LEFT, TOPO_Y_RAIL_MINUS / 2 - 0.02, summary, 'FontSize', TOPO_FONT, 'Interpreter', 'none');
     end
 
     % Start/Abbrechen der manuellen EIS-Messung: nur im Modus Manuell bedienbar
@@ -779,6 +1001,7 @@ function MM_GUI()
             case "SRC"                                 % letzte Zeile der Antwort auf CFG?
                 cfg.pmSource = str2double(f(3:end));
                 buildCellGrid();
+                drawTopology();
                 updateSelectionLists();
                 resizeProgram();
         end
@@ -910,7 +1133,9 @@ function MM_GUI()
                 continue;
             end
             h = gridH.(keys{n})(k);
-            set(h, 'String', str, 'TooltipString', str);      % Tooltip zeigt auch lange Texte ganz
+            if ~strcmp(get(h, 'String'), str)               % nur Aenderungen setzen (spart Neuzeichnen)
+                set(h, 'String', str, 'TooltipString', str);  % Tooltip zeigt auch lange Texte ganz
+            end
             if nargin >= 4
                 set(h, 'BackgroundColor', color);
             end
@@ -1110,13 +1335,17 @@ function MM_GUI()
     function saveNyquist()
         % Speichert nur das Nyquist-Diagramm (ohne GUI-Elemente); das Format folgt aus dem
         % im Dialog gewaehlten Dateityp: PNG (Bild), PDF (Vektorgrafik) oder MATLAB-Figure
-        if isempty(get(ax, 'Children'))
+        pa = ax;  plotName = 'Nyquist';
+        if strcmp(plotView, 'temp')                         % angezeigtes Diagramm speichern
+            pa = axT;  plotName = 'Temperaturverlauf';
+        end
+        if isempty(get(pa, 'Children'))
             logMsg('Kein Diagramm zum Speichern vorhanden');
             return;
         end
-        defaultName = fullfile(get(hFolder, 'String'), sprintf('%s_%s_Nyquist.png', ...
-            regexprep(get(hFilename, 'String'), '[^\w\-]', '_'), char(datetime('now', 'Format', 'yyyy-MM-dd_HHmmss'))));
-        [file, folder, typeIndex] = uiputfile(PLOT_FILE_TYPES, 'Nyquist-Diagramm speichern', defaultName);
+        defaultName = fullfile(get(hFolder, 'String'), sprintf('%s_%s_%s.png', ...
+            regexprep(get(hFilename, 'String'), '[^\w\-]', '_'), char(datetime('now', 'Format', 'yyyy-MM-dd_HHmmss')), plotName));
+        [file, folder, typeIndex] = uiputfile(PLOT_FILE_TYPES, [plotName ' speichern'], defaultName);
         if isequal(file, 0)
             return;                                         % abgebrochen
         end
@@ -1131,9 +1360,9 @@ function MM_GUI()
         tmp = figure('Visible', 'off', 'Color', 'w', 'Units', 'centimeters', ...
                      'Position', [0 0 PLOT_EXPORT_SIZE_CM]);
         cleanupFig = onCleanup(@() close(tmp));
-        objs = ax;
-        if ~isempty(ax.Legend)
-            objs = [ax.Legend, ax];                         % Legende nur zusammen mit ihren Achsen kopierbar
+        objs = pa;
+        if ~isempty(pa.Legend)
+            objs = [pa.Legend, pa];                         % Legende nur zusammen mit ihren Achsen kopierbar
         end
         copies = copyobj(objs, tmp);
         set(copies(end), 'Units', 'normalized', 'Position', PLOT_EXPORT_AXES_POS);
@@ -1281,6 +1510,10 @@ function MM_GUI()
 
     function onEisBegin(f)
         % EISBEGIN;target;fstart;fstop;amp;wave;avg;time;stackMask;onRail
+        if autoRunning()                             % Automatik: waehrend der Messung Nyquist zeigen
+            viewReturnAt = NaT;
+            showPlotView('nyquist');
+        end
         t = char(f(2));
         m.target = t;
         m.onRail = numel(f) >= EISBEGIN_FIELD_ON_RAIL && ...
@@ -1343,6 +1576,9 @@ function MM_GUI()
         pre = m;
         pre.data  = m.pre;
         pre.start = m.preStart;
+        if intervalRun.active && intervalRun.measuring
+            intervalRun.curPreS = intervalRun.curPreS + seconds(datetime('now') - m.preStart);   % Dauer des Vorlaufs
+        end
         info = jobInfo;
         info.folder    = fullfile(jobInfo.folder, sprintf('%s_%s', jobInfo.baseName, jobInfo.timestamp));
         info.timestamp = PRECOND_SUBFOLDER_SUFFIX;   % -> Unterordner <Dateiname>_Vorlauf
@@ -1353,7 +1589,14 @@ function MM_GUI()
         info.settings.measTime = MEAS_TIME_TEXT{PRECOND_MEAS_TIME_ITEM};
         info.settings.precond  = 0;                  % Kopfzeile "Vorlauf davor" nicht in der Vorlaufdatei
         try
-            file = EIS_Textdatei_schreiben(pre, info, [measLabel(t) ' (Vorlaufmessung)']);
+            if intervalTotalFile()
+                sInfo = intervalSeriesInfo(['_' PRECOND_SUBFOLDER_SUFFIX]);
+                sInfo.comment  = strtrim(sprintf('[Vorlaufmessung] %s', sInfo.comment));
+                sInfo.settings = info.settings;
+                file = EIS_Gesamtdatei_anhaengen(pre, sInfo, [measLabel(t) ' (Vorlaufmessung)'], intervalRun.done + 1);
+            else
+                file = EIS_Textdatei_schreiben(pre, info, [measLabel(t) ' (Vorlaufmessung)']);
+            end
             logMsg(sprintf('Vorlaufmessung %s fertig: %s', measLabel(t), file));
         catch ex
             logMsg(sprintf('Vorlaufmessung %s: Datei nicht geschrieben (%s)', measLabel(t), ex.message));
@@ -1447,7 +1690,13 @@ function MM_GUI()
         % EISEND;target;OK   |   EISEND;target;ERR;REASON[;BMk][;BM_ERRn]
         t = char(f(2));
         if f(3) == "OK"
-            file = EIS_Textdatei_schreiben(meas(t), jobInfo, measLabel(t));
+            if intervalTotalFile()
+                mt = meas(t);
+                mt.precondDone = ~isempty(mt.pre);     % Spalte V der Gesamtdatei
+                file = EIS_Gesamtdatei_anhaengen(mt, intervalSeriesInfo(''), measLabel(t), intervalRun.done + 1);
+            else
+                file = EIS_Textdatei_schreiben(meas(t), jobInfo, measLabel(t));
+            end
             annotateFrequencies(t);
             logMsg(sprintf('EIS %s fertig: %s', measLabel(t), file));
             autoOnEisResult(t, true, file);
@@ -1471,6 +1720,12 @@ function MM_GUI()
 
     function onEisDone(f)
         % EISDONE;ok;total
+        if autoRunning()                             % Nyquist noch kurz stehen lassen
+            viewReturnAt = datetime('now') + seconds(VIEW_NYQUIST_HOLD_S);
+            if isfield(autoRun, 'eisEndT') && ~isempty(autoRun.eisEndT) && isnan(autoRun.eisEndT(end))
+                autoRun.eisEndT(end) = seconds(datetime('now') - autoRun.tStart);   % Ende der Messung
+            end
+        end
         updateEisButtons(false);
         set(hProgress, 'String', sprintf('Messauftrag beendet: %s von %s erfolgreich', f(2), f(3)));
         logMsg(get(hProgress, 'String'));
@@ -1495,7 +1750,7 @@ function MM_GUI()
             set(hCellRail, 'Value', 0);              % Automatik misst Einzelzellen immer getrennt
         end
         set(hCellRail, 'Enable', onOff(~auto));
-        set([hIntEnable, hIntMin, hIntCount], 'Enable', onOff(~auto));   % Intervallmessung nur Manuell
+        set([hIntEnable, hIntValue, hIntUnit, hIntCount, hIntFile, hPrecondMode], 'Enable', onOff(~auto));   % Intervallmessung nur Manuell
         % Balancing: in der Automatik immer alle Zellen
         if isfield(gridH, 'balance')
             hb = gridH.balance(1:min(numel(gridH.balance), numel(cfg.bmAddr)));
@@ -1653,11 +1908,17 @@ function MM_GUI()
                          'tol', tol, 'holdS', holdMin * SECONDS_PER_MINUTE, 'stable', stable, ...
                          'history', {repmat({zeros(0, 2)}, 1, n)}, 'criterion', get(hAutoCrit, 'Value'), 'job', job, ...
                          'stableSince', NaT, 'stepStart', NaT, 'waitUntil', NaT, 'queue', {{}}, 'failed', {{}}, ...
-                         'sentTarget', '', 'sentAt', NaT, 'eisBegun', false, 'eisCount', 0);
+                         'sentTarget', '', 'sentAt', NaT, 'eisBegun', false, 'eisCount', 0, ...
+                         'tStart', datetime('now'), 'histN', 0, 'histT', nan(AUTO_HIST_CHUNK, 1), ...
+                         'histTab', nan(AUTO_HIST_CHUNK, n), 'histPm', nan(AUTO_HIST_CHUNK, n), ...
+                         'histSaved', datetime('now'), 'spT', zeros(0, 1), 'spVal', zeros(0, n), ...
+                         'eisT', zeros(0, 1), 'eisEndT', zeros(0, 1));
         writeProfileFile(fullfile(folder, AUTO_PROFILE_FILE), autoRun);
         autoLog(sprintf('gestartet: %d Schritt(e), stabil bei %s, Sensor %s, Ordner %s', ...
                         numel(autoProgram), stableText(autoRun), AUTO_CRITERION_TEXT{autoRun.criterion}, folder));
         setAutoLock(true);
+        tempPlot.ready = false;                  % neuer Lauf: Temperaturverlauf neu aufbauen
+        showPlotView('temp');                    % Live-Verfolgung
         autoRunStep(1);
         if autoRunning() && ~isRunning(autoTimer)
             start(autoTimer);
@@ -1726,6 +1987,7 @@ function MM_GUI()
         autoRun.stableSince = NaT;
         autoRun.history     = repmat({zeros(0, 2)}, 1, autoRun.n);   % Verlauf je Zelle [s, T] fuer die Aenderungsrate
         autoRun.stepStart   = datetime('now');
+        autoRecordSetpoints(autoRun.setpoints);
         for k = set_
             sendCommand(sprintf('PMSET;%d;%d', k, round(st.temps(k) * CENTI)));
             sendCommand(sprintf('PMSTART;%d', k));
@@ -1771,12 +2033,20 @@ function MM_GUI()
             return;
         end
         try
+            autoRecord();
             switch autoRun.state
                 case 'TEMP',   autoCheckTemperatures();
                 case 'DELAY',  autoCheckDelay();
                 case 'MEAS',   autoCheckEisStart();
                 case 'ASK',    autoAskRepeat();
                 case 'RETURN', autoCheckReturn();
+            end
+            if ~isnat(viewReturnAt) && datetime('now') >= viewReturnAt && ~strcmp(autoRun.state, 'MEAS')
+                viewReturnAt = NaT;                  % Messung vorbei: zurueck zum Temperaturverlauf
+                showPlotView('temp');
+            elseif strcmp(plotView, 'temp') && ...
+                    (isnat(tempPlotLast) || seconds(datetime('now') - tempPlotLast) >= AUTO_PLOT_PERIOD_S)
+                tempPlotUpdate();                    % nur zeichnen, wenn sichtbar
             end
         catch ex
             logMsg(['Automatik: ' ex.message]);
@@ -1979,6 +2249,8 @@ function MM_GUI()
 
     function autoStartMeasurement(target)
         autoRun.eisCount = autoRun.eisCount + 1;
+        autoRun.eisT(end + 1, 1)    = seconds(datetime('now') - autoRun.tStart);   % Beginn (Verlauf)
+        autoRun.eisEndT(end + 1, 1) = NaN;                                          % Ende: EISDONE
         if target(1) == 'C'
             measured = str2double(target(2:end));
         else
@@ -2161,6 +2433,9 @@ function MM_GUI()
         autoRun.endColor   = color;
         autoRun.stepStart  = datetime('now');
         autoSetEndTemp();
+        sp = autoRun.setpoints;
+        sp(autoRun.cells) = AUTO_END_TEMP_DEGC;
+        autoRecordSetpoints(sp);
         if ~isempty(autoRun.cells)
             autoLog(sprintf('Zellen werden auf %g °C temperiert, danach wird die Temperaturregelung ausgeschaltet', AUTO_END_TEMP_DEGC));
         end
@@ -2207,6 +2482,14 @@ function MM_GUI()
             stop(autoTimer);
         end
         autoRun.state = 'IDLE';
+        viewReturnAt = NaT;
+        if isfield(autoRun, 'eisEndT')               % abgebrochene Messung: Ende = Ende der Automatik
+            autoRun.eisEndT(isnan(autoRun.eisEndT)) = seconds(datetime('now') - autoRun.tStart);
+        end
+        if strcmp(plotView, 'temp')
+            tempPlotUpdate();                        % Endstand
+        end
+        autoSaveHistory(true);                       % Aufzeichnung und Diagramm in den Ordner des Laufs
         set(hAutoStop, 'String', 'Automatik abbrechen');
         setAutoLock(false);
         updateEisButtons(mmBusy);
@@ -2628,6 +2911,402 @@ function MM_GUI()
     end
 
     %% =========================================================================
+    %  Temperaturverlauf: Vorschau der Schrittliste und Live-Verfolgung der Automatik
+    %  =========================================================================
+    % Vorschau (Editor, Fenster "Verlauf ..." vor dem Start): Solltemperaturen in der Reihenfolge
+    % des Ablaufs (Wiederholungen ausgerollt) OHNE Zeitachse - wie lange das Temperieren dauert,
+    % ist vorher nicht bekannt. EIS-Messungen als senkrechte Linien, Wartezeiten als Text, am
+    % Ende Ruecktemperieren auf AUTO_END_TEMP_DEGC.
+    % Live (Fenster "Verlauf ..." ab dem Start): ueber der Zeit seit Start die Solltemperatur
+    % (hell, breit), die Regeltemperatur des PM (T Ist, dunkel, durchgezogen) und der Tab-Sensor
+    % des BM (gestrichelt); EIS-Messungen als senkrechte Linien, rot = jetzt.
+
+    % Aufzeichnung waehrend der Automatik (jede Sekunde aus autoTick)
+    function autoRecord()
+        if ~isfield(autoRun, 'histN')
+            return;
+        end
+        nowT = datetime('now');
+        tTab = nan(1, autoRun.n);  tPm = nan(1, autoRun.n);
+        for k = 1:autoRun.n
+            [t, valid] = autoCellTemperature(k, nowT, AUTO_CRITERION_TAB);   % Tab-Sensor des BM
+            if valid
+                tTab(k) = t;
+            end
+            [t, valid] = autoCellTemperature(k, nowT, AUTO_CRITERION_PM);    % Regelgroesse des PM (T Ist)
+            if valid
+                tPm(k) = t;
+            end
+        end
+        i = autoRun.histN + 1;
+        if i > numel(autoRun.histT)                  % Speicher blockweise erweitern
+            autoRun.histT(end + AUTO_HIST_CHUNK, 1) = NaN;
+            autoRun.histTab(end + AUTO_HIST_CHUNK, :) = NaN;
+            autoRun.histPm(end + AUTO_HIST_CHUNK, :)  = NaN;
+        end
+        autoRun.histT(i)      = seconds(nowT - autoRun.tStart);
+        autoRun.histTab(i, :) = tTab;
+        autoRun.histPm(i, :)  = tPm;
+        autoRun.histN         = i;
+        if seconds(nowT - autoRun.histSaved) >= AUTO_HISTORY_SAVE_S
+            autoSaveHistory(false);                  % Zwischenstand (nur Daten)
+        end
+    end
+
+    % Aufzeichnung als Text in den Ordner des Laufs; withPlot: zusaetzlich Diagramm (.png, .fig)
+    function autoSaveHistory(withPlot)
+        if ~isfield(autoRun, 'histN') || isempty(autoRun.folder)
+            return;
+        end
+        autoRun.histSaved = datetime('now');
+        n = autoRun.n;
+        try
+            fid = fopen(fullfile(autoRun.folder, AUTO_HISTORY_FILE), 'w');
+            assert(fid > 0, 'Datei nicht anlegbar');
+            cleanup = onCleanup(@() fclose(fid));
+            fprintf(fid, '# Temperaturverlauf der Automatik, Start %s\n', char(autoRun.tStart, 'yyyy-MM-dd HH:mm:ss'));
+            fprintf(fid, ['# T_Soll = gesetzter Sollwert (NaN = keine Vorgabe), T_Ist = Regeltemperatur des PM ' ...
+                          '(meist PT1000), T_Tab = Tab-Sensor (BM)\n']);
+            for i = 1:numel(autoRun.eisT)
+                fprintf(fid, '# EIS-Messung M%d: t = %.0f s bis %.0f s\n', i, autoRun.eisT(i), autoRun.eisEndT(i));
+            end
+            fprintf(fid, '%10s\t%-19s', 't/s', 'Zeit');
+            for k = 1:n
+                fprintf(fid, '\tT_Soll%d/degC\tT_Ist%d/degC\tT_Tab%d/degC', k, k, k);
+            end
+            fprintf(fid, '\n');
+            for i = 1:autoRun.histN
+                t = autoRun.histT(i);
+                sp = nan(1, n);
+                j = find(autoRun.spT <= t, 1, 'last');   % zu diesem Zeitpunkt gueltiger Sollwert
+                if ~isempty(j)
+                    sp = autoRun.spVal(j, :);
+                end
+                fprintf(fid, '%10.0f\t%s', t, char(autoRun.tStart + seconds(t), 'yyyy-MM-dd''T''HH:mm:ss'));
+                fprintf(fid, '\t%.2f\t%.2f\t%.2f', [sp; autoRun.histPm(i, :); autoRun.histTab(i, :)]);
+                fprintf(fid, '\n');
+            end
+            clear cleanup;
+            if withPlot
+                f = figure('Visible', 'off', 'Units', 'pixels', 'Position', [0 0 AUTO_PLOT_FIG_SIZE_PX]);
+                a = axes(f);
+                drawLiveHistory(a);
+                base = fullfile(autoRun.folder, AUTO_HISTORY_PLOT);
+                try
+                    exportgraphics(a, [base '.png'], 'Resolution', AUTO_HISTORY_PNG_DPI);
+                catch
+                    saveas(f, [base '.png']);            % aeltere MATLAB-Versionen
+                end
+                set(f, 'CreateFcn', 'set(gcbo, ''Visible'', ''on'')');   % .fig geht beim Oeffnen sichtbar auf
+                savefig(f, [base '.fig']);
+                delete(f);
+                autoLog(sprintf('Temperaturverlauf gespeichert: %s (.txt, .png, .fig)', base), false);
+            end
+        catch ex
+            logMsg(['Automatik: Temperaturverlauf nicht gespeichert: ' ex.message]);
+        end
+    end
+
+    function autoRecordSetpoints(sp)
+        if ~isfield(autoRun, 'spT')
+            return;
+        end
+        autoRun.spT(end + 1, 1)   = seconds(datetime('now') - autoRun.tStart);
+        autoRun.spVal(end + 1, :) = sp;
+    end
+
+    % Schrittliste in Ablaufreihenfolge ausrollen (Wiederholungen wie autoRunStep).
+    % Position x = 1, 2, ... je ausgefuehrtem Schritt (ohne Wiederholen-Schritte), am Ende
+    % "Ende" (Ruecktemperieren). xs/spp: Positionen mit den ab dort geltenden Sollwerten,
+    % stepNo: Nummer des Schritts in der Liste je Position.
+    function q = planSequence(P, n)
+        q = struct('xs', zeros(0, 1), 'spp', zeros(0, n), 'eisX', zeros(0, 1), 'eisTarget', {{}}, ...
+                   'waitX', zeros(0, 1), 'waitMin', zeros(0, 1), 'stepNo', zeros(0, 1), 'xEnd', 0);
+        rd = zeros(1, numel(P));
+        sp = nan(1, n);
+        pc = 1;  x = 0;
+        for guard = 1:PLAN_MAX_STEPS %#ok<FXUP>
+            if pc > numel(P)
+                break;
+            end
+            st = P(pc);
+            if strcmp(st.type, STEP_REPEAT)
+                done = rd(pc) + 1;
+                if done < st.count
+                    rd(pc) = done;
+                    rd(st.from:pc - 1) = 0;
+                    pc = st.from;
+                else
+                    rd(pc) = 0;
+                    pc = pc + 1;
+                end
+                continue;
+            end
+            x = x + 1;
+            q.stepNo(x, 1) = pc;
+            switch st.type
+                case STEP_TEMP
+                    set_ = ~isnan(st.temps);
+                    sp(set_) = st.temps(set_);
+                    q.xs(end + 1, 1) = x;  q.spp(end + 1, :) = sp;
+                case STEP_WAIT
+                    q.waitX(end + 1, 1) = x;  q.waitMin(end + 1, 1) = st.minutes;
+                case STEP_EIS
+                    q.eisX(end + 1, 1) = x;  q.eisTarget{end + 1} = st.target;
+            end
+            pc = pc + 1;
+        end
+        x = x + 1;                                       % Ende: zuruecktemperieren
+        sp(~isnan(sp)) = AUTO_END_TEMP_DEGC;
+        q.xs(end + 1, 1) = x;  q.spp(end + 1, :) = sp;
+        q.xEnd = x;
+    end
+
+    function s = eisShortText(t)
+        switch t
+            case 'S',    s = 'Stack';
+            case 'ALL',  s = 'alle';
+            case 'ALLS', s = 'alle + Stack';
+            otherwise,   s = sprintf('Zelle %s', t(2:end));
+        end
+    end
+
+    % Vorschau der Schrittliste: Solltemperaturen je Zelle in Ablaufreihenfolge, ohne Zeitachse
+    function drawPlanPreview(a, P, n)
+        cla(a);  legend(a, 'off');
+        hold(a, 'on'); grid(a, 'on'); box(a, 'on');
+        if isempty(P)
+            title(a, 'keine Schritte', 'FontWeight', 'normal');
+            return;
+        end
+        q = planSequence(P, n);
+        colors = get(a, 'ColorOrder');
+        vals = q.spp(isfinite(q.spp));
+        if isempty(vals)
+            yl = [PROFILE_T_MIN_DEGC PROFILE_T_MAX_DEGC];
+        else
+            yl = [floor(min(vals)) - PLAN_Y_MARGIN_K, ceil(max(vals)) + PLAN_Y_MARGIN_K];
+        end
+        for k = 1:n
+            c = colors(mod(k - 1, size(colors, 1)) + 1, :);
+            stairs(a, [q.xs; q.xEnd + 1] - 0.5, [q.spp(:, k); q.spp(end, k)], '-', 'Color', c, ...
+                   'LineWidth', PLAN_LINE_W_SOLL, 'DisplayName', sprintf('Zelle %d Soll', k));
+        end
+        for i = 1:numel(q.eisX)
+            line(a, q.eisX(i) * [1 1], yl, 'Color', PLAN_COLOR_EIS, 'LineStyle', '--', 'HandleVisibility', 'off');
+            text(a, q.eisX(i), yl(2), [' EIS ' eisShortText(q.eisTarget{i})], 'Color', PLAN_COLOR_EIS, ...
+                 'FontSize', PLAN_FONT_SMALL, 'Rotation', 90, 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
+        end
+        for i = 1:numel(q.waitX)
+            text(a, q.waitX(i), yl(1), sprintf(' warten %g min', q.waitMin(i)), 'Color', PLAN_COLOR_EIS, ...
+                 'FontSize', PLAN_FONT_SMALL, 'Rotation', 90, 'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle');
+        end
+        ylim(a, yl);
+        xlim(a, [0.5, q.xEnd + 0.5]);
+        if q.xEnd <= PLAN_MAX_TICK_LABELS
+            labels = [arrayfun(@(v) sprintf('%d', v), q.stepNo', 'UniformOutput', false), {'Ende'}];
+            set(a, 'XTick', 1:q.xEnd, 'XTickLabel', labels);
+            xlabel(a, 'Schritt');
+        else
+            set(a, 'XTickMode', 'auto', 'XTickLabelMode', 'auto');
+            xlabel(a, 'Schritt (Wiederholungen ausgerollt)');
+        end
+        ylabel(a, 'T Soll [°C]');
+        title(a, sprintf('Vorschau: Solltemperaturen im Ablauf, am Ende %g °C', AUTO_END_TEMP_DEGC), ...
+              'FontWeight', 'normal');
+        legend(a, 'Location', 'best', 'Interpreter', 'none');
+    end
+
+    % Live-Verlauf der laufenden bzw. letzten Automatik ueber der Zeit seit Start
+    function drawLiveHistory(a)
+        cla(a);  legend(a, 'off');
+        hold(a, 'on'); grid(a, 'on'); box(a, 'on');
+        set(a, 'XTickMode', 'auto', 'XTickLabelMode', 'auto');
+        n = autoRun.n;
+        colors = get(a, 'ColorOrder');
+        histT  = autoRun.histT(1:autoRun.histN);
+        histTab = autoRun.histTab(1:autoRun.histN, :);
+        histPm  = autoRun.histPm(1:autoRun.histN, :);
+        spT = autoRun.spT;  spVal = autoRun.spVal;  eisT = autoRun.eisT;
+        running = autoRunning();
+        if running
+            endS = seconds(datetime('now') - autoRun.tStart);
+        else
+            endS = max([histT; spT; eisT; 0]);
+        end
+        if endS / SECONDS_PER_MINUTE > PLAN_HOURS_FROM_MIN
+            scale = 1 / (SECONDS_PER_MINUTE * SECONDS_PER_MINUTE);  unit = 'h';
+        else
+            scale = 1 / SECONDS_PER_MINUTE;  unit = 'min';
+        end
+        vals = [histTab(:); histPm(:); spVal(:)];
+        vals = vals(isfinite(vals));
+        if isempty(vals)
+            yl = [PROFILE_T_MIN_DEGC PROFILE_T_MAX_DEGC];
+        else
+            yl = [floor(min(vals)) - PLAN_Y_MARGIN_K, ceil(max(vals)) + PLAN_Y_MARGIN_K];
+        end
+        for k = 1:n
+            c = colors(mod(k - 1, size(colors, 1)) + 1, :);
+            if ~isempty(spT)                             % Soll: hell und breit im Hintergrund
+                stairs(a, [spT; max(endS, spT(end))] * scale, [spVal(:, k); spVal(end, k)], '-', ...
+                       'Color', c + (1 - c) * PLAN_LIGHTEN_SOLL, 'LineWidth', PLAN_LINE_W_SOLL, ...
+                       'DisplayName', sprintf('Zelle %d T Soll', k));
+            end
+            if ~isempty(histT)
+                plot(a, histT * scale, histPm(:, k), PLAN_STYLE_PM, 'Color', c, 'LineWidth', PLAN_LINE_W_IST, ...
+                     'DisplayName', sprintf('Zelle %d T Ist (PM-Regelung)', k));
+                plot(a, histT * scale, histTab(:, k), PLAN_STYLE_TAB, 'Color', c, 'LineWidth', PLAN_LINE_W_IST, ...
+                     'DisplayName', sprintf('Zelle %d T Tab (BM)', k));
+            end
+        end
+        spans = eisSpans(endS);
+        for i = 1:size(spans, 1)                         % Messungen grau hinterlegt, hinter den Kurven
+            x = spans(i, :) * scale;
+            h = patch(a, x([1 2 2 1]), yl([1 1 2 2]), PLAN_COLOR_EIS_AREA, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+            uistack(h, 'bottom');
+            text(a, x(1), yl(2), sprintf(' M%d', i), 'Color', PLAN_COLOR_EIS, 'FontSize', PLAN_FONT_SMALL, ...
+                 'VerticalAlignment', 'top');
+        end
+        if running
+            line(a, endS * scale * [1 1], yl, 'Color', PLAN_COLOR_NOW, 'LineWidth', 1, 'DisplayName', 'jetzt');
+        end
+        ylim(a, yl);
+        xlim(a, [0, max(endS * scale, eps)]);
+        xlabel(a, sprintf('Zeit seit Start [%s]', unit));
+        ylabel(a, 'T [°C]');
+        title(a, sprintf('Verlauf der Automatik (Stabilität nach %s)', AUTO_CRITERION_TEXT{autoRun.criterion}), ...
+              'FontWeight', 'normal');
+        if ~isempty(get(a, 'Children'))
+            legend(a, 'Location', 'best', 'Interpreter', 'none');
+        end
+    end
+
+    % Zeitraeume der EIS-Messungen der Automatik [Beginn Ende] in s seit Start; eine laufende
+    % Messung (noch kein EISDONE) reicht bis endS
+    function spans = eisSpans(endS)
+        spans = zeros(0, 2);
+        if ~isfield(autoRun, 'eisT')
+            return;
+        end
+        e = autoRun.eisEndT;
+        e(isnan(e)) = endS;
+        spans = [autoRun.eisT, e];
+    end
+
+    % rechter Diagrammbereich: 'nyquist' oder 'temp' (Temperaturverlauf)
+    function showPlotView(view)
+        plotView = view;
+        isTemp = strcmp(view, 'temp');
+        set(pNyquist, 'Visible', onOff(~isTemp));
+        set(pTempView, 'Visible', onOff(isTemp));
+        set(hViewNyquist, 'Value', ~isTemp);
+        set(hViewTemp, 'Value', isTemp);
+        if isTemp
+            tempPlotUpdate();
+        end
+    end
+
+    % Temperaturverlauf: Grafikobjekte einmal anlegen, danach nur die Daten setzen
+    function tempPlotInit()
+        cla(axT);  legend(axT, 'off');
+        hold(axT, 'on'); grid(axT, 'on'); box(axT, 'on');
+        set(axT, 'XTickMode', 'auto', 'XTickLabelMode', 'auto', 'XLimMode', 'auto', 'YLimMode', 'auto');
+        n = autoRun.n;
+        colors = get(axT, 'ColorOrder');
+        tempPlot = struct('ready', true, 'run', autoRun.tStart, 'soll', gobjects(1, n), 'ist', gobjects(1, n), ...
+                          'tab', gobjects(1, n), 'eis', gobjects(1, 0), 'eisLbl', gobjects(1, 0), ...
+                          'now', gobjects(1, 1));
+        set(axT, 'YLimMode', 'manual');                  % Grenzen aus den Daten (die Flaechen sollen nicht mitzaehlen)
+        for k = 1:n
+            c = colors(mod(k - 1, size(colors, 1)) + 1, :);
+            tempPlot.soll(k) = line(axT, NaN, NaN, 'LineStyle', '-', 'Color', c + (1 - c) * PLAN_LIGHTEN_SOLL, ...
+                                    'LineWidth', PLAN_LINE_W_SOLL, 'DisplayName', sprintf('Zelle %d T Soll', k));
+            tempPlot.ist(k)  = line(axT, NaN, NaN, 'LineStyle', PLAN_STYLE_PM, 'Color', c, 'LineWidth', PLAN_LINE_W_IST, ...
+                                    'DisplayName', sprintf('Zelle %d T Ist (PM-Regelung)', k));
+            tempPlot.tab(k)  = line(axT, NaN, NaN, 'LineStyle', PLAN_STYLE_TAB, 'Color', c, 'LineWidth', PLAN_LINE_W_IST, ...
+                                    'DisplayName', sprintf('Zelle %d T Tab (BM)', k));
+        end
+        tempPlot.now = xline(axT, 0, 'Color', PLAN_COLOR_NOW, 'HandleVisibility', 'off');
+        hLeg = [tempPlot.soll; tempPlot.ist; tempPlot.tab];   % je Zelle: Soll, Ist, Tab
+        legend(axT, hLeg(:), 'Location', 'northwest', 'Interpreter', 'none', ...
+               'AutoUpdate', 'off');                         % feste Position: kein Neuberechnen bei jedem Update
+        ylabel(axT, 'T [°C]');
+        title(axT, sprintf('Verlauf der Automatik (Stabilität nach %s)', AUTO_CRITERION_TEXT{autoRun.criterion}), ...
+              'FontWeight', 'normal');
+    end
+
+    function tempPlotUpdate()
+        tempPlotLast = datetime('now');
+        try
+            if ~isfield(autoRun, 'tStart')               % noch keine Automatik: Vorschau der Schrittliste
+                tempPlot.ready = false;
+                resizeProgram();
+                drawPlanPreview(axT, autoProgram, autoCellCount());
+                return;
+            end
+            if ~tempPlot.ready || ~isequal(tempPlot.run, autoRun.tStart)
+                tempPlotInit();
+            end
+            N = autoRun.histN;
+            idx = 1:max(1, ceil(N / PLOT_MAX_POINTS)):N;  % ausduennen, letzter Punkt immer dabei
+            if ~isempty(idx) && idx(end) ~= N
+                idx(end + 1) = N;
+            end
+            running = autoRunning();
+            if running
+                endS = seconds(datetime('now') - autoRun.tStart);
+            else
+                endS = max([autoRun.histT(1:N); autoRun.spT; autoRun.eisT; 0]);
+            end
+            if endS / SECONDS_PER_MINUTE > PLAN_HOURS_FROM_MIN
+                scale = 1 / (SECONDS_PER_MINUTE * SECONDS_PER_MINUTE);  unit = 'h';
+            else
+                scale = 1 / SECONDS_PER_MINUTE;  unit = 'min';
+            end
+            tx = autoRun.histT(idx) * scale;
+            for k = 1:autoRun.n
+                set(tempPlot.ist(k), 'XData', tx, 'YData', autoRun.histPm(idx, k));
+                set(tempPlot.tab(k), 'XData', tx, 'YData', autoRun.histTab(idx, k));
+                if ~isempty(autoRun.spT)                 % Treppe der gesetzten Sollwerte bis jetzt
+                    xs = [autoRun.spT; max(endS, autoRun.spT(end))] * scale;
+                    ys = autoRun.spVal(:, k);
+                    sx = reshape([xs(1:end - 1)'; xs(2:end)'], [], 1);
+                    sy = reshape([ys'; ys'], [], 1);
+                    set(tempPlot.soll(k), 'XData', sx, 'YData', sy);
+                end
+            end
+            vals = [autoRun.histTab(1:N, :); autoRun.histPm(1:N, :); autoRun.spVal];
+            vals = vals(isfinite(vals));
+            if isempty(vals)
+                yl = [PROFILE_T_MIN_DEGC PROFILE_T_MAX_DEGC];
+            else
+                yl = [floor(min(vals)) - PLAN_Y_MARGIN_K, ceil(max(vals)) + PLAN_Y_MARGIN_K];
+            end
+            spans = eisSpans(endS);
+            for i = numel(tempPlot.eis) + 1:size(spans, 1)   % neue Messung: graue Flaeche hinter den Kurven
+                tempPlot.eis(i) = patch(axT, NaN(1, 4), NaN(1, 4), PLAN_COLOR_EIS_AREA, 'EdgeColor', 'none', ...
+                                        'HandleVisibility', 'off');
+                uistack(tempPlot.eis(i), 'bottom');
+                tempPlot.eisLbl(i) = text(axT, NaN, NaN, sprintf(' M%d', i), 'Color', PLAN_COLOR_EIS, ...
+                                          'FontSize', PLAN_FONT_SMALL, 'VerticalAlignment', 'top');
+            end
+            for i = 1:numel(tempPlot.eis)
+                x = spans(i, :) * scale;
+                set(tempPlot.eis(i), 'XData', x([1 2 2 1]), 'YData', yl([1 1 2 2]));
+                set(tempPlot.eisLbl(i), 'Position', [x(1), yl(2), 0]);
+            end
+            ylim(axT, yl);
+            set(tempPlot.now, 'Value', endS * scale, 'Visible', onOff(running));
+            xlim(axT, [0, max(endS * scale, eps)]);
+            xlabel(axT, sprintf('Zeit seit Start [%s]', unit));
+        catch ex
+            tempPlot.ready = false;
+            title(axT, ['Verlauf nicht darstellbar: ' ex.message], 'Interpreter', 'none');
+        end
+    end
+
+    %% =========================================================================
     %  Schrittliste: Editor (Tabelle + Text)
     %  =========================================================================
     % Tabelle: eine Zeile je Schritt. Spalte "Typ" waehlt den Schritttyp; je nach Typ werden
@@ -2661,7 +3340,7 @@ function MM_GUI()
         colNames = [{'Typ'}, arrayfun(@(k) sprintf('Zelle %d [°C]', k), 1:n, 'UniformOutput', false), ...
                     {'Wartezeit [min]', 'EIS-Ziel', 'ab Schritt', 'Anzahl'}];
         colFormat = [{STEP_TYPE_TEXT}, repmat({'char'}, 1, n), {'char', pe.targetText, 'char', 'char'}];
-        pe.table = uitable(pe.fig, 'Units', 'normalized', 'Position', [0.02 0.42 0.96 0.55], ...
+        pe.table = uitable(pe.fig, 'Units', 'normalized', 'Position', [0.02 0.42 0.52 0.55], ...
             'ColumnName', colNames, 'ColumnFormat', colFormat, 'ColumnEditable', true(1, numel(colNames)), ...
             'CellEditCallback', @(src, ev) profileCellEdited(ev), ...
             'CellSelectionCallback', @(~, ev) profileCellSelected(ev));
@@ -2685,6 +3364,7 @@ function MM_GUI()
             'Callback', @(~, ~) profileMoveStep(PROFILE_INSERT_AFTER));
         pe.selText = uicontrol(pe.fig, 'Style', 'text', 'String', 'kein Schritt markiert', 'Units', 'normalized', ...
             'Position', [0.69 0.355 0.29 0.04], 'HorizontalAlignment', 'left');
+        pe.ax = axes(pe.fig, 'Units', 'normalized', 'Position', [0.60 0.48 0.38 0.46]);
         pe.status = uicontrol(pe.fig, 'Style', 'text', 'String', '', 'Units', 'normalized', 'Position', [0.02 0.30 0.96 0.045], ...
             'HorizontalAlignment', 'left', 'FontWeight', 'bold');
         uicontrol(pe.fig, 'Style', 'text', 'Units', 'normalized', 'Position', [0.02 0.235 0.62 0.065], 'HorizontalAlignment', 'left', ...
@@ -2745,6 +3425,12 @@ function MM_GUI()
         set(pe.table, 'Data', data, 'RowName', rowNames);
         if updateText
             set(pe.text, 'String', programToText(P));
+        end
+        try
+            drawPlanPreview(pe.ax, P, pe.n);
+        catch ex
+            cla(pe.ax);
+            title(pe.ax, ['Plan nicht darstellbar: ' ex.message], 'Interpreter', 'none');
         end
     end
 
@@ -2973,21 +3659,22 @@ function MM_GUI()
     %  Intervallmessung (nur Manuell): EIS-Messung in festen Zeitabstaenden
     %  =========================================================================
     % Das Intervall zaehlt von Start zu Start. Dauert eine Messung laenger als das Intervall,
-    % beginnt die naechste direkt danach. Intervall 0 min = Dauermessung (jede Messung startet
+    % beginnt die naechste direkt danach. Intervall 0 = Dauermessung (jede Messung startet
     % direkt nach der vorigen). Anzahl 0 = bis "Abbrechen". Alle Messungen einer Reihe landen
     % in einem Ordner <Zielordner>/<Dateiname>_Intervall_<Zeitstempel> (bzw. _Dauermessung_).
     function startInterval(job)
-        minutesI = str2double(strrep(get(hIntMin, 'String'), ',', '.'));
-        count    = str2double(get(hIntCount, 'String'));
-        if ~(minutesI >= INTERVAL_CONTINUOUS_MIN)
-            logMsg('Intervallmessung: Intervall muss >= 0 min sein (0 = Dauermessung)');
+        value   = str2double(strrep(get(hIntValue, 'String'), ',', '.'));
+        unitIdx = get(hIntUnit, 'Value');
+        count   = str2double(get(hIntCount, 'String'));
+        if ~(value >= INTERVAL_CONTINUOUS) || isinf(value)
+            logMsg('Intervallmessung: Intervall muss eine Zahl >= 0 sein (0 = Dauermessung)');
             return;
         end
         if ~(count >= INTERVAL_COUNT_ENDLESS && count == round(count))
             logMsg('Intervallmessung: Anzahl muss eine ganze Zahl >= 0 sein (0 = bis Abbrechen)');
             return;
         end
-        continuous = (minutesI == INTERVAL_CONTINUOUS_MIN);
+        continuous = (value == INTERVAL_CONTINUOUS);
         seriesName = 'Intervall';
         if continuous
             seriesName = 'Dauermessung';
@@ -2999,21 +3686,26 @@ function MM_GUI()
             logMsg(['Intervallmessung: Ordner nicht anlegbar: ' mkMsg]);
             return;
         end
-        intervalRun = struct('active', true, 'measuring', false, 'intervalS', minutesI * SECONDS_PER_MINUTE, ...
+        intervalRun = struct('active', true, 'measuring', false, ...
+                             'intervalS', value * INTERVAL_UNIT_SECONDS(unitIdx), 'value', value, ...
+                             'unit', INTERVAL_UNITS{unitIdx}, 'fileMode', get(hIntFile, 'Value'), ...
+                             'seriesStart', datetime('now'), 'preMode', get(hPrecondMode, 'Value'), ...
+                             'preNext', true, 'curPre', false, 'curPreS', 0, 'preS', 0, ...
                              'count', count, 'done', 0, 'failed', 0, 'lastStart', NaT, 'nextAt', NaT, ...
                              'job', job, 'folder', folder);
         set(intervalLockHandles, 'Enable', 'off');
-        logMsg(sprintf('%s gestartet: %s %s, %s, Ordner %s', intervalSeriesText(), autoTargetText(job.target), ...
-                       intervalSpacingText(), intervalCountText(), folder));
+        logMsg(sprintf('%s gestartet: %s %s, %s, %s, Vorlauf %s, Ordner %s', intervalSeriesText(), ...
+                       autoTargetText(job.target), intervalSpacingText(), intervalCountText(), ...
+                       INTERVAL_FILE_TEXT{intervalRun.fileMode}, intervalPrecondText(), folder));
         intervalMeasure();
         if ~isRunning(intervalTimer)
             start(intervalTimer);
         end
     end
 
-    % "Dauermessung" bei Intervall 0 min, sonst "Intervallmessung"
+    % "Dauermessung" bei Intervall 0, sonst "Intervallmessung"
     function s = intervalSeriesText()
-        if isfield(intervalRun, 'intervalS') && intervalRun.intervalS == INTERVAL_CONTINUOUS_MIN * SECONDS_PER_MINUTE
+        if isfield(intervalRun, 'intervalS') && intervalRun.intervalS == INTERVAL_CONTINUOUS
             s = 'Dauermessung';
         else
             s = 'Intervallmessung';
@@ -3021,10 +3713,10 @@ function MM_GUI()
     end
 
     function s = intervalSpacingText()
-        if intervalRun.intervalS == INTERVAL_CONTINUOUS_MIN * SECONDS_PER_MINUTE
+        if intervalRun.intervalS == INTERVAL_CONTINUOUS
             s = 'ohne Pause';
         else
-            s = sprintf('alle %g min', intervalRun.intervalS / SECONDS_PER_MINUTE);
+            s = sprintf('alle %g %s', intervalRun.value, intervalRun.unit);   % in der gewaehlten Einheit
         end
     end
 
@@ -3051,6 +3743,31 @@ function MM_GUI()
         end
     end
 
+    % true, solange eine Messung einer Reihe mit Gesamtdatei laeuft
+    function tf = intervalTotalFile()
+        tf = intervalRun.active && intervalRun.measuring && isfield(intervalRun, 'fileMode') && ...
+             intervalRun.fileMode == INTERVAL_FILE_TOTAL;
+    end
+
+    % Angaben fuer EIS_Gesamtdatei_anhaengen; suffix '' = Messung, '_Vorlauf' = Vorlaufmessung
+    function info = intervalSeriesInfo(suffix)
+        info = intervalRun.job.info;
+        info.folder      = intervalRun.folder;
+        info.cellNames   = cellNames;
+        info.seriesText  = sprintf('%s %s, %s', intervalSeriesText(), intervalSpacingText(), intervalCountText());
+        info.seriesStart = intervalRun.seriesStart;
+        info.suffix      = suffix;
+        info.precondText = intervalPrecondText();
+    end
+
+    function s = intervalPrecondText()
+        if intervalRun.job.precond
+            s = PRECOND_MODE_TEXT{intervalRun.preMode};
+        else
+            s = 'aus';
+        end
+    end
+
     function intervalMeasure()
         i = intervalRun.done + 1;
         info = intervalRun.job.info;
@@ -3059,11 +3776,58 @@ function MM_GUI()
         info.comment   = strtrim(sprintf('%s [%s %d, %s]', intervalRun.job.info.comment, intervalSeriesText(), i, ...
                                          intervalSpacingText()));
         info.cellNames = cellNames;
+        job = intervalRun.job;
+        job.precond = intervalRun.job.precond && intervalRun.preNext;   % Vorlauf vor dieser Messung?
+        info.settings.precond = job.precond;
         beginJob(info);
         intervalRun.measuring = true;
         intervalRun.lastStart = datetime('now');
+        intervalRun.curPre    = job.precond;
+        intervalRun.curPreS   = 0;
         updateEisButtons(true);
-        sendEis(intervalRun.job.target, intervalRun.job);
+        sendEis(job.target, job);
+    end
+
+    % Nach der ersten Messung (mit Vorlauf): Vorlauf fuer die weiteren Messungen festlegen.
+    % t_V = Dauer der Vorlaeufe, t_M = Dauer der Messung(en) ohne Vorlauf, T = Intervall.
+    %   vor jeder Messung:  immer
+    %   nur vor der ersten: nie
+    %   automatisch:        nur wenn t_V + t_M + Reserve <= T (sonst wird das Intervall nicht
+    %                       eingehalten) und die Ruhezeit T - t_M > INTERVAL_REST_MAX_S ist
+    %                       (sonst bleibt die Zelle ohnehin nahe am Arbeitspunkt)
+    function intervalDecidePrecond(measS)
+        tV = intervalRun.preS;
+        T  = intervalRun.intervalS;
+        switch intervalRun.preMode
+            case PRECOND_MODE_EACH
+                intervalRun.preNext = true;
+                if tV + measS > T
+                    logMsg(sprintf(['Vorlauf vor jeder Messung: Vorlauf %.0f s + Messung %.0f s > Intervall ' ...
+                                    '%g s, die Messungen folgen direkt aufeinander'], tV, measS, T));
+                end
+                return;
+            case PRECOND_MODE_FIRST
+                intervalRun.preNext = false;
+                return;
+        end
+        restS = T - measS;
+        if tV + measS + INTERVAL_TIMING_RESERVE_S > T
+            intervalRun.preNext = false;
+            why = sprintf('Vorlauf %.0f s + Messung %.0f s + Reserve %g s > Intervall %g s', tV, measS, ...
+                          INTERVAL_TIMING_RESERVE_S, T);
+        elseif restS <= INTERVAL_REST_MAX_S
+            intervalRun.preNext = false;
+            why = sprintf('Ruhezeit %.0f s <= %g s', restS, INTERVAL_REST_MAX_S);
+        else
+            intervalRun.preNext = true;
+            why = sprintf('Vorlauf %.0f s + Messung %.0f s passen ins Intervall, Ruhezeit %.0f s > %g s', ...
+                          tV, measS, restS, INTERVAL_REST_MAX_S);
+        end
+        if intervalRun.preNext
+            logMsg(['Vorlauf automatisch: vor jeder Messung, Start jeweils vor der Messung (' why ')']);
+        else
+            logMsg(['Vorlauf automatisch: nur vor der ersten Messung (' why ')']);
+        end
     end
 
     % Messung der Reihe beendet (EISDONE) oder vom MM abgelehnt (ERR;EIS)
@@ -3081,7 +3845,24 @@ function MM_GUI()
                                    intervalSeriesText(), intervalRun.done, intervalRun.failed));
             return;
         end
-        intervalRun.nextAt = max(intervalRun.lastStart + seconds(intervalRun.intervalS), datetime('now'));
+        % Dauern dieser Messung: Vorlauf(e) und Messung(en); das Intervall zaehlt von Messbeginn zu
+        % Messbeginn (Ende des Vorlaufs), ein Vorlauf startet entsprechend frueher
+        jobS  = seconds(datetime('now') - intervalRun.lastStart);
+        preS  = 0;
+        if intervalRun.curPre
+            preS = intervalRun.curPreS;
+            intervalRun.preS = preS;                 % Schaetzwert fuer die naechsten Vorlaeufe
+        end
+        measS = jobS - preS;
+        if intervalRun.done == 1 && intervalRun.curPre
+            intervalDecidePrecond(measS);
+        end
+        measStart = intervalRun.lastStart + seconds(preS);
+        lead = 0;
+        if intervalRun.job.precond && intervalRun.preNext
+            lead = intervalRun.preS;
+        end
+        intervalRun.nextAt = max(measStart + seconds(intervalRun.intervalS - lead), datetime('now'));
         intervalTick();
     end
 
@@ -3099,7 +3880,7 @@ function MM_GUI()
             total = sprintf(' von %d', intervalRun.count);
         end
         set(hProgress, 'String', sprintf('%s: %d%s fertig, nächste Messung in %s', intervalSeriesText(), ...
-            intervalRun.done, total, minSec(seconds(max(intervalRun.nextAt - nowT, seconds(0))))));
+            intervalRun.done, total, minSec(ceil(seconds(max(intervalRun.nextAt - nowT, seconds(0)))))));
     end
 
     function intervalFinish(msg)
@@ -3235,6 +4016,9 @@ function MM_GUI()
             old = cellstr(old);
         end
         lines = [old; {sprintf('[%s] %s', char(datetime('now', 'Format', 'HH:mm:ss')), msg)}];
+        if numel(lines) > LOG_MAX_LINES
+            lines = lines(end - LOG_MAX_LINES + 1:end);  % Liste klein halten (jede Meldung kopiert sie)
+        end
         set(hLog, 'String', lines, 'Value', numel(lines));
         drawnow limitrate;
     end

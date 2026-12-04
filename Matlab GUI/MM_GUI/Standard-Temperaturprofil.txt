@@ -1,3 +1,29 @@
-# Temperaturprofil (eine Zeile je Zelle, Werte in °C je Schritt)
-Zelle 1 (Zelle_A): 25, 35, 35, 45, 45, 35, 25, 15, 5, 5, 15, 15, 25, 25
-Zelle 2 (Zelle_B): 25, 25, 35, 35, 45, 45, 35, 25, 15, 5, 5, 15, 15, 25
+# Schrittliste der Automatik (ein Schritt je Zeile)
+1. Temperatur: alle = 25
+2. EIS: alle Zellen + Stack
+3. Temperatur: Zelle 1 = 35, Zelle 2 = 25
+4. EIS: alle Zellen + Stack
+5. Temperatur: alle = 35
+6. EIS: alle Zellen + Stack
+7. Temperatur: Zelle 1 = 45, Zelle 2 = 35
+8. EIS: alle Zellen + Stack
+9. Temperatur: alle = 45
+10. EIS: alle Zellen + Stack
+11. Temperatur: Zelle 1 = 35, Zelle 2 = 45
+12. EIS: alle Zellen + Stack
+13. Temperatur: Zelle 1 = 25, Zelle 2 = 35
+14. EIS: alle Zellen + Stack
+15. Temperatur: Zelle 1 = 15, Zelle 2 = 25
+16. EIS: alle Zellen + Stack
+17. Temperatur: Zelle 1 = 5, Zelle 2 = 15
+18. EIS: alle Zellen + Stack
+19. Temperatur: alle = 5
+20. EIS: alle Zellen + Stack
+21. Temperatur: Zelle 1 = 15, Zelle 2 = 5
+22. EIS: alle Zellen + Stack
+23. Temperatur: alle = 15
+24. EIS: alle Zellen + Stack
+25. Temperatur: Zelle 1 = 25, Zelle 2 = 15
+26. EIS: alle Zellen + Stack
+27. Temperatur: alle = 25
+28. EIS: alle Zellen + Stack

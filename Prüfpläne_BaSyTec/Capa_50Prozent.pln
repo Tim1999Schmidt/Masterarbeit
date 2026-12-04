@@ -85,7 +85,7 @@ Wh-Discharge
 2 8 CAPA_CV
 3 8 Discharge
 4 8 U=2505mVþýI=I_D3
-5 8 I<50mA&t>1s
+5 8 I>-50mA&t>1s
 6 8 
 7 8 t=1s
 8 8 

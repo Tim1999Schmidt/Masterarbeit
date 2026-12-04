@@ -1,0 +1,73 @@
+Main
+7
+Ah[Ah]
+Ah-Step
+t-Set[h]
+t-Step[h]
+Wh[Wh]
+Wh-Charge
+Wh-Discharge
+ 9 7
+0 0 
+1 0 Ebene    
+2 0 Label
+3 0 Befehl                               
+4 0 Parameter
+5 0 Abbruchkriterium
+6 0 Aktion
+7 0 Registrierung
+8 0 Kommentar
+0 1 1
+1 1     
+2 1 
+3 1 Start
+4 1 
+5 1 U>1UBatMax&t>1sþýU<1UBatMin&t>1sþýI>1IBatMax&t>1sþýI<1IBatMin&t>1s
+6 1 
+7 1 
+8 1 
+0 2 2
+1 2     
+2 2 
+3 2 Charge
+4 2 I=2.25A
+5 2 U>3715mV&t>1s
+6 2 
+7 2 t=1s
+8 2 
+0 3 3
+1 3     
+2 3 
+3 3 Charge
+4 3 U=3715mVþýI=2.25A
+5 3 I<50mA&t>1s
+6 3 
+7 3 t=1s
+8 3 
+0 4 4
+1 4     
+2 4 
+3 4 Discharge
+4 4 I=-2.25A
+5 4 U<3715mV&t>1s
+6 4 
+7 4 t=1s
+8 4 
+0 5 5
+1 5     
+2 5 
+3 5 Discharge
+4 5 U=3715mVþýI=-2.25A
+5 5 I>-50mA&t>1s
+6 5 
+7 5 t=1s
+8 5 
+0 6 6
+1 6     
+2 6 
+3 6 Stop
+4 6 
+5 6 
+6 6 
+7 6 
+8 6 
