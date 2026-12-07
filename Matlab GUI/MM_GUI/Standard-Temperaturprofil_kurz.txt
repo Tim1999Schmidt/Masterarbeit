@@ -1,0 +1,17 @@
+# Schrittliste der Automatik (ein Schritt je Zeile)
+1. Temperatur: alle = 25
+2. EIS: alle Zellen + Stack
+3. Temperatur: Zelle 1 = 45, Zelle 2 = 25
+4. EIS: alle Zellen + Stack
+5. Temperatur: alle = 45
+6. EIS: alle Zellen + Stack
+7. Temperatur: Zelle 1 = 25, Zelle 2 = 45
+8. EIS: alle Zellen + Stack
+9. Temperatur: Zelle 1 = 5, Zelle 2 = 25
+10. EIS: alle Zellen + Stack
+11. Temperatur: alle = 5
+12. EIS: alle Zellen + Stack
+13. Temperatur: Zelle 1 = 25, Zelle 2 = 5
+14. EIS: alle Zellen + Stack
+15. Temperatur: alle = 25
+16. EIS: alle Zellen

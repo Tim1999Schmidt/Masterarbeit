@@ -119,11 +119,17 @@ typedef char pwm_dither_steps_power_of_two[((PWM_DITHER_STEPS & (PWM_DITHER_STEP
 
 /* Defaults after reset (all changeable via I2C / console) */
 #define PID_TSET_DEFAULT_DEGC          25.0f
-#define PID_KP_DEFAULT                  1.0f
-#define PID_KI_DEFAULT                  0.015f /* integral time kp/ki ~67 s; integrates only near the setpoint
+/* Common gains for all PMs (2026-12-07): 1.0 / 0.015 / 5 oscillated for ~20 min on PM 2 (Peltier
+ * with higher voltage at the same current, plant probably with more lag). Chosen in a simulation of
+ * this controller over plants with 15..30 s lag, 300..450 s time constant and +-30 % gain (worst
+ * case < 0.2 K overshoot, no sustained oscillation) and confirmed on PM 1 + PM 2 (steps 25 -> 45 ->
+ * 25 -> 5 degC without visible oscillation). Slower settling of the PT1000 than before (~10 min
+ * instead of ~6 min on PM 1), negligible against the thermal lag of the cell. */
+#define PID_KP_DEFAULT                  0.7f
+#define PID_KI_DEFAULT                  0.010f /* integral time kp/ki = 70 s; integrates only near the setpoint
                                                 * or once the approach has stalled, see PID_I_BAND_K */
-#define PID_KD_DEFAULT                  5.0f   /* brakes the approach (~15 s lag), allows the higher kp; with the
-                                                * 1 s averaged reading ~+-0.2 A current noise (tested 20/50 degC) */
+#define PID_KD_DEFAULT                  7.0f   /* brakes the approach (~15..25 s lag); current noise roughly
+                                                * kd / 5 x the ~+-0.2 A measured with kd = 5 (estimate) */
 #define PID_I_LIMIT_DEFAULT_A           3.0f   /* = PID_I_LIMIT_MAX_A */
 
 /* Recalibration of the temperature front-end "when the setpoint is reached"
