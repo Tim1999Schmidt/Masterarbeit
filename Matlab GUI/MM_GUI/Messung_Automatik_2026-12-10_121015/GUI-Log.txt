@@ -1,0 +1,335 @@
+2026-12-10 12:10:16  Automatik: gestartet: 28 Schritt(e), stabil bei Änderung < 0.15 K in 10 min, Sensor T Tab (BM-Sensor), Ordner C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015
+2026-12-10 12:10:16  >>> PMSET;1;2500
+2026-12-10 12:10:16  <<< OK;PMSET
+2026-12-10 12:10:16  >>> PMSTART;1
+2026-12-10 12:10:16  >>> PMSET;2;2500
+2026-12-10 12:10:16  >>> PMSTART;2
+2026-12-10 12:10:16  Automatik: Schritt 1/28: Solltemperaturen Z1 25 °C, Z2 25 °C
+2026-12-10 12:10:16  <<< OK;PMSTART
+2026-12-10 12:10:16  <<< OK;PMSET
+2026-12-10 12:10:16  <<< OK;PMSTART
+2026-12-10 12:20:48  Automatik: Schritt 1: Temperatur stabil (Änderung 0.14 / 0.13 K in 10:00, Abweichung -1.00 / -0.61 K, Wartezeit gesamt 10:32)
+2026-12-10 12:20:48  Automatik: Schritt 2/28: EIS-Messung alle Zellen + Stack (Messung 1)
+2026-12-10 12:20:48  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 12:20:48  <<< OK;EIS
+2026-12-10 12:20:49  EIS Zelle 1 (YF218) gestartet
+2026-12-10 12:21:57  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_Vorlauf\Messung_M001_S02_25C_C1.txt
+2026-12-10 12:22:32  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_C1.txt
+2026-12-10 12:22:32  EIS Zelle 2 (YF299) gestartet
+2026-12-10 12:23:39  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_Vorlauf\Messung_M001_S02_25C_C2.txt
+2026-12-10 12:24:14  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_C2.txt
+2026-12-10 12:24:14  EIS Stack gestartet
+2026-12-10 12:25:22  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_Vorlauf\Messung_M001_S02_25C_S.txt
+2026-12-10 12:25:57  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_S.txt
+2026-12-10 12:25:57  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 12:25:57  >>> PMSET;1;3500
+2026-12-10 12:25:57  >>> PMSTART;1
+2026-12-10 12:25:57  >>> PMSET;2;2500
+2026-12-10 12:25:57  >>> PMSTART;2
+2026-12-10 12:25:57  Automatik: Schritt 3/28: Solltemperaturen Z1 35 °C, Z2 25 °C
+2026-12-10 12:25:58  <<< OK;PMSET
+2026-12-10 12:25:58  <<< OK;PMSTART
+2026-12-10 12:25:58  <<< OK;PMSET
+2026-12-10 12:25:58  <<< OK;PMSTART
+2026-12-10 13:00:37  Automatik: Schritt 3: Temperatur stabil (Änderung 0.14 / 0.06 K in 10:00, Abweichung -3.06 / -0.39 K, Wartezeit gesamt 34:39)
+2026-12-10 13:00:37  Automatik: Schritt 4/28: EIS-Messung alle Zellen + Stack (Messung 2)
+2026-12-10 13:00:37  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 13:00:37  <<< OK;EIS
+2026-12-10 13:00:37  EIS Zelle 1 (YF218) gestartet
+2026-12-10 13:01:47  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_Vorlauf\Messung_M002_S04_C1.txt
+2026-12-10 13:02:22  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_C1.txt
+2026-12-10 13:02:22  EIS Zelle 2 (YF299) gestartet
+2026-12-10 13:03:29  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_Vorlauf\Messung_M002_S04_C2.txt
+2026-12-10 13:04:04  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_C2.txt
+2026-12-10 13:04:04  EIS Stack gestartet
+2026-12-10 13:05:14  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_Vorlauf\Messung_M002_S04_S.txt
+2026-12-10 13:05:46  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_S.txt
+2026-12-10 13:05:46  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 13:05:46  >>> PMSET;1;3500
+2026-12-10 13:05:46  >>> PMSTART;1
+2026-12-10 13:05:46  >>> PMSET;2;3500
+2026-12-10 13:05:46  >>> PMSTART;2
+2026-12-10 13:05:47  Automatik: Schritt 5/28: Solltemperaturen Z1 35 °C, Z2 35 °C
+2026-12-10 13:05:47  <<< OK;PMSET
+2026-12-10 13:05:47  <<< OK;PMSTART
+2026-12-10 13:05:47  <<< OK;PMSET
+2026-12-10 13:05:47  <<< OK;PMSTART
+2026-12-10 13:37:47  Automatik: Schritt 5: Temperatur stabil (Änderung 0.09 / 0.15 K in 10:00, Abweichung -2.98 / -2.07 K, Wartezeit gesamt 32:00)
+2026-12-10 13:37:47  Automatik: Schritt 6/28: EIS-Messung alle Zellen + Stack (Messung 3)
+2026-12-10 13:37:47  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 13:37:47  <<< OK;EIS
+2026-12-10 13:37:47  EIS Zelle 1 (YF218) gestartet
+2026-12-10 13:38:55  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_Vorlauf\Messung_M003_S06_35C_C1.txt
+2026-12-10 13:39:30  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_C1.txt
+2026-12-10 13:39:30  EIS Zelle 2 (YF299) gestartet
+2026-12-10 13:40:38  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_Vorlauf\Messung_M003_S06_35C_C2.txt
+2026-12-10 13:41:12  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_C2.txt
+2026-12-10 13:41:12  EIS Stack gestartet
+2026-12-10 13:42:20  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_Vorlauf\Messung_M003_S06_35C_S.txt
+2026-12-10 13:42:55  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_S.txt
+2026-12-10 13:42:55  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 13:42:55  >>> PMSET;1;4500
+2026-12-10 13:42:55  >>> PMSTART;1
+2026-12-10 13:42:55  >>> PMSET;2;3500
+2026-12-10 13:42:55  >>> PMSTART;2
+2026-12-10 13:42:55  Automatik: Schritt 7/28: Solltemperaturen Z1 45 °C, Z2 35 °C
+2026-12-10 13:42:55  <<< OK;PMSET
+2026-12-10 13:42:55  <<< OK;PMSTART
+2026-12-10 13:42:55  <<< OK;PMSET
+2026-12-10 13:42:55  <<< OK;PMSTART
+2026-12-10 14:21:14  Automatik: Schritt 7: Temperatur stabil (Änderung 0.13 / 0.10 K in 10:00, Abweichung -5.61 / -2.01 K, Wartezeit gesamt 38:18)
+2026-12-10 14:21:14  Automatik: Schritt 8/28: EIS-Messung alle Zellen + Stack (Messung 4)
+2026-12-10 14:21:14  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 14:21:14  <<< OK;EIS
+2026-12-10 14:21:14  EIS Zelle 1 (YF218) gestartet
+2026-12-10 14:22:22  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_Vorlauf\Messung_M004_S08_C1.txt
+2026-12-10 14:22:57  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_C1.txt
+2026-12-10 14:22:57  EIS Zelle 2 (YF299) gestartet
+2026-12-10 14:24:05  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_Vorlauf\Messung_M004_S08_C2.txt
+2026-12-10 14:24:40  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_C2.txt
+2026-12-10 14:24:40  EIS Stack gestartet
+2026-12-10 14:25:48  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_Vorlauf\Messung_M004_S08_S.txt
+2026-12-10 14:26:23  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_S.txt
+2026-12-10 14:26:23  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 14:26:23  >>> PMSET;1;4500
+2026-12-10 14:26:23  >>> PMSTART;1
+2026-12-10 14:26:23  >>> PMSET;2;4500
+2026-12-10 14:26:23  >>> PMSTART;2
+2026-12-10 14:26:23  Automatik: Schritt 9/28: Solltemperaturen Z1 45 °C, Z2 45 °C
+2026-12-10 14:26:23  <<< OK;PMSET
+2026-12-10 14:26:23  <<< OK;PMSTART
+2026-12-10 14:26:23  <<< OK;PMSET
+2026-12-10 14:26:23  <<< OK;PMSTART
+2026-12-10 15:01:03  Automatik: Schritt 9: Temperatur stabil (Änderung 0.13 / 0.15 K in 10:00, Abweichung -5.73 / -3.63 K, Wartezeit gesamt 34:40)
+2026-12-10 15:01:03  Automatik: Schritt 10/28: EIS-Messung alle Zellen + Stack (Messung 5)
+2026-12-10 15:01:03  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 15:01:03  <<< OK;EIS
+2026-12-10 15:01:03  EIS Zelle 1 (YF218) gestartet
+2026-12-10 15:02:11  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_Vorlauf\Messung_M005_S10_45C_C1.txt
+2026-12-10 15:02:46  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_C1.txt
+2026-12-10 15:02:46  EIS Zelle 2 (YF299) gestartet
+2026-12-10 15:03:54  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_Vorlauf\Messung_M005_S10_45C_C2.txt
+2026-12-10 15:04:29  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_C2.txt
+2026-12-10 15:04:29  EIS Stack gestartet
+2026-12-10 15:05:37  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_Vorlauf\Messung_M005_S10_45C_S.txt
+2026-12-10 15:06:12  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_S.txt
+2026-12-10 15:06:12  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 15:06:12  >>> PMSET;1;3500
+2026-12-10 15:06:12  >>> PMSTART;1
+2026-12-10 15:06:12  >>> PMSET;2;4500
+2026-12-10 15:06:12  >>> PMSTART;2
+2026-12-10 15:06:12  Automatik: Schritt 11/28: Solltemperaturen Z1 35 °C, Z2 45 °C
+2026-12-10 15:06:12  <<< OK;PMSET
+2026-12-10 15:06:12  <<< OK;PMSTART
+2026-12-10 15:06:12  <<< OK;PMSET
+2026-12-10 15:06:12  <<< OK;PMSTART
+2026-12-10 15:36:40  Automatik: Schritt 11: Temperatur stabil (Änderung 0.15 / 0.08 K in 10:00, Abweichung -3.05 / -3.60 K, Wartezeit gesamt 30:28)
+2026-12-10 15:36:40  Automatik: Schritt 12/28: EIS-Messung alle Zellen + Stack (Messung 6)
+2026-12-10 15:36:40  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 15:36:40  <<< OK;EIS
+2026-12-10 15:36:40  EIS Zelle 1 (YF218) gestartet
+2026-12-10 15:37:49  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_Vorlauf\Messung_M006_S12_C1.txt
+2026-12-10 15:38:23  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_C1.txt
+2026-12-10 15:38:23  EIS Zelle 2 (YF299) gestartet
+2026-12-10 15:39:31  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_Vorlauf\Messung_M006_S12_C2.txt
+2026-12-10 15:40:06  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_C2.txt
+2026-12-10 15:40:06  EIS Stack gestartet
+2026-12-10 15:41:14  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_Vorlauf\Messung_M006_S12_S.txt
+2026-12-10 15:41:49  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_S.txt
+2026-12-10 15:41:49  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 15:41:49  >>> PMSET;1;2500
+2026-12-10 15:41:49  >>> PMSTART;1
+2026-12-10 15:41:49  >>> PMSET;2;3500
+2026-12-10 15:41:49  >>> PMSTART;2
+2026-12-10 15:41:49  Automatik: Schritt 13/28: Solltemperaturen Z1 25 °C, Z2 35 °C
+2026-12-10 15:41:49  <<< OK;PMSET
+2026-12-10 15:41:49  <<< OK;PMSTART
+2026-12-10 15:41:49  <<< OK;PMSET
+2026-12-10 15:41:49  <<< OK;PMSTART
+2026-12-10 16:16:23  Automatik: Schritt 13: Temperatur stabil (Änderung 0.14 / 0.13 K in 10:00, Abweichung -0.66 / -2.05 K, Wartezeit gesamt 34:33)
+2026-12-10 16:16:23  Automatik: Schritt 14/28: EIS-Messung alle Zellen + Stack (Messung 7)
+2026-12-10 16:16:23  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 16:16:23  <<< OK;EIS
+2026-12-10 16:16:23  EIS Zelle 1 (YF218) gestartet
+2026-12-10 16:17:31  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_Vorlauf\Messung_M007_S14_C1.txt
+2026-12-10 16:18:06  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_C1.txt
+2026-12-10 16:18:06  EIS Zelle 2 (YF299) gestartet
+2026-12-10 16:19:14  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_Vorlauf\Messung_M007_S14_C2.txt
+2026-12-10 16:19:49  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_C2.txt
+2026-12-10 16:19:49  EIS Stack gestartet
+2026-12-10 16:20:56  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_Vorlauf\Messung_M007_S14_S.txt
+2026-12-10 16:21:32  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_S.txt
+2026-12-10 16:21:32  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 16:21:32  >>> PMSET;1;1500
+2026-12-10 16:21:32  >>> PMSTART;1
+2026-12-10 16:21:32  >>> PMSET;2;2500
+2026-12-10 16:21:32  >>> PMSTART;2
+2026-12-10 16:21:32  Automatik: Schritt 15/28: Solltemperaturen Z1 15 °C, Z2 25 °C
+2026-12-10 16:21:32  <<< OK;PMSET
+2026-12-10 16:21:32  <<< OK;PMSTART
+2026-12-10 16:21:32  <<< OK;PMSET
+2026-12-10 16:21:32  <<< OK;PMSTART
+2026-12-10 16:53:48  Automatik: Schritt 15: Temperatur stabil (Änderung 0.15 / 0.14 K in 10:00, Abweichung +2.16 / -0.39 K, Wartezeit gesamt 32:16)
+2026-12-10 16:53:48  Automatik: Schritt 16/28: EIS-Messung alle Zellen + Stack (Messung 8)
+2026-12-10 16:53:48  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 16:53:48  <<< OK;EIS
+2026-12-10 16:53:48  EIS Zelle 1 (YF218) gestartet
+2026-12-10 16:54:57  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_Vorlauf\Messung_M008_S16_C1.txt
+2026-12-10 16:55:31  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_C1.txt
+2026-12-10 16:55:32  EIS Zelle 2 (YF299) gestartet
+2026-12-10 16:56:39  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_Vorlauf\Messung_M008_S16_C2.txt
+2026-12-10 16:57:14  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_C2.txt
+2026-12-10 16:57:14  EIS Stack gestartet
+2026-12-10 16:58:22  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_Vorlauf\Messung_M008_S16_S.txt
+2026-12-10 16:58:57  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_S.txt
+2026-12-10 16:58:57  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 16:58:57  >>> PMSET;1;500
+2026-12-10 16:58:57  >>> PMSTART;1
+2026-12-10 16:58:57  >>> PMSET;2;1500
+2026-12-10 16:58:57  >>> PMSTART;2
+2026-12-10 16:58:57  Automatik: Schritt 17/28: Solltemperaturen Z1 5 °C, Z2 15 °C
+2026-12-10 16:58:57  <<< OK;PMSET
+2026-12-10 16:58:57  <<< OK;PMSTART
+2026-12-10 16:58:57  <<< OK;PMSET
+2026-12-10 16:58:57  <<< OK;PMSTART
+2026-12-10 17:33:25  Automatik: Schritt 17: Temperatur stabil (Änderung 0.14 / 0.12 K in 10:00, Abweichung +4.70 / +1.27 K, Wartezeit gesamt 34:27)
+2026-12-10 17:33:25  Automatik: Schritt 18/28: EIS-Messung alle Zellen + Stack (Messung 9)
+2026-12-10 17:33:25  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 17:33:25  <<< OK;EIS
+2026-12-10 17:33:25  EIS Zelle 1 (YF218) gestartet
+2026-12-10 17:34:33  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_Vorlauf\Messung_M009_S18_C1.txt
+2026-12-10 17:35:08  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_C1.txt
+2026-12-10 17:35:08  EIS Zelle 2 (YF299) gestartet
+2026-12-10 17:36:16  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_Vorlauf\Messung_M009_S18_C2.txt
+2026-12-10 17:36:51  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_C2.txt
+2026-12-10 17:36:51  EIS Stack gestartet
+2026-12-10 17:37:59  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_Vorlauf\Messung_M009_S18_S.txt
+2026-12-10 17:38:33  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_S.txt
+2026-12-10 17:38:33  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 17:38:33  >>> PMSET;1;500
+2026-12-10 17:38:33  >>> PMSTART;1
+2026-12-10 17:38:33  >>> PMSET;2;500
+2026-12-10 17:38:33  >>> PMSTART;2
+2026-12-10 17:38:33  Automatik: Schritt 19/28: Solltemperaturen Z1 5 °C, Z2 5 °C
+2026-12-10 17:38:33  <<< OK;PMSET
+2026-12-10 17:38:33  <<< OK;PMSTART
+2026-12-10 17:38:33  <<< OK;PMSET
+2026-12-10 17:38:33  <<< OK;PMSTART
+2026-12-10 18:14:53  Automatik: Schritt 19: Temperatur stabil (Änderung 0.09 / 0.14 K in 10:00, Abweichung +4.56 / +3.02 K, Wartezeit gesamt 36:19)
+2026-12-10 18:14:53  Automatik: Schritt 20/28: EIS-Messung alle Zellen + Stack (Messung 10)
+2026-12-10 18:14:53  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 18:14:53  <<< OK;EIS
+2026-12-10 18:14:53  EIS Zelle 1 (YF218) gestartet
+2026-12-10 18:16:01  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_Vorlauf\Messung_M010_S20_5C_C1.txt
+2026-12-10 18:16:36  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_C1.txt
+2026-12-10 18:16:36  EIS Zelle 2 (YF299) gestartet
+2026-12-10 18:17:44  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_Vorlauf\Messung_M010_S20_5C_C2.txt
+2026-12-10 18:18:18  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_C2.txt
+2026-12-10 18:18:19  EIS Stack gestartet
+2026-12-10 18:19:26  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_Vorlauf\Messung_M010_S20_5C_S.txt
+2026-12-10 18:20:02  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_S.txt
+2026-12-10 18:20:02  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 18:20:02  >>> PMSET;1;1500
+2026-12-10 18:20:02  >>> PMSTART;1
+2026-12-10 18:20:02  >>> PMSET;2;500
+2026-12-10 18:20:02  >>> PMSTART;2
+2026-12-10 18:20:02  Automatik: Schritt 21/28: Solltemperaturen Z1 15 °C, Z2 5 °C
+2026-12-10 18:20:02  <<< OK;PMSET
+2026-12-10 18:20:02  <<< OK;PMSTART
+2026-12-10 18:20:02  <<< OK;PMSET
+2026-12-10 18:20:02  <<< OK;PMSTART
+2026-12-10 18:50:51  Automatik: Schritt 21: Temperatur stabil (Änderung 0.15 / 0.07 K in 10:00, Abweichung +1.79 / +2.98 K, Wartezeit gesamt 30:49)
+2026-12-10 18:50:51  Automatik: Schritt 22/28: EIS-Messung alle Zellen + Stack (Messung 11)
+2026-12-10 18:50:51  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 18:50:51  <<< OK;EIS
+2026-12-10 18:50:51  EIS Zelle 1 (YF218) gestartet
+2026-12-10 18:51:59  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_Vorlauf\Messung_M011_S22_C1.txt
+2026-12-10 18:52:34  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_C1.txt
+2026-12-10 18:52:34  EIS Zelle 2 (YF299) gestartet
+2026-12-10 18:53:42  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_Vorlauf\Messung_M011_S22_C2.txt
+2026-12-10 18:54:17  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_C2.txt
+2026-12-10 18:54:17  EIS Stack gestartet
+2026-12-10 18:55:24  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_Vorlauf\Messung_M011_S22_S.txt
+2026-12-10 18:55:59  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_S.txt
+2026-12-10 18:55:59  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 18:55:59  >>> PMSET;1;1500
+2026-12-10 18:55:59  >>> PMSTART;1
+2026-12-10 18:55:59  >>> PMSET;2;1500
+2026-12-10 18:55:59  >>> PMSTART;2
+2026-12-10 18:55:59  Automatik: Schritt 23/28: Solltemperaturen Z1 15 °C, Z2 15 °C
+2026-12-10 18:55:59  <<< OK;PMSET
+2026-12-10 18:55:59  <<< OK;PMSTART
+2026-12-10 18:55:59  <<< OK;PMSET
+2026-12-10 18:55:59  <<< OK;PMSTART
+2026-12-10 19:27:32  Automatik: Schritt 23: Temperatur stabil (Änderung 0.07 / 0.14 K in 10:00, Abweichung +1.83 / +1.26 K, Wartezeit gesamt 31:33)
+2026-12-10 19:27:32  Automatik: Schritt 24/28: EIS-Messung alle Zellen + Stack (Messung 12)
+2026-12-10 19:27:32  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 19:27:32  <<< OK;EIS
+2026-12-10 19:27:32  EIS Zelle 1 (YF218) gestartet
+2026-12-10 19:28:41  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_Vorlauf\Messung_M012_S24_15C_C1.txt
+2026-12-10 19:29:15  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_C1.txt
+2026-12-10 19:29:15  EIS Zelle 2 (YF299) gestartet
+2026-12-10 19:30:23  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_Vorlauf\Messung_M012_S24_15C_C2.txt
+2026-12-10 19:30:58  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_C2.txt
+2026-12-10 19:30:58  EIS Stack gestartet
+2026-12-10 19:32:06  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_Vorlauf\Messung_M012_S24_15C_S.txt
+2026-12-10 19:32:41  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_S.txt
+2026-12-10 19:32:41  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 19:32:41  >>> PMSET;1;2500
+2026-12-10 19:32:41  >>> PMSTART;1
+2026-12-10 19:32:41  >>> PMSET;2;1500
+2026-12-10 19:32:41  >>> PMSTART;2
+2026-12-10 19:32:41  Automatik: Schritt 25/28: Solltemperaturen Z1 25 °C, Z2 15 °C
+2026-12-10 19:32:41  <<< OK;PMSET
+2026-12-10 19:32:41  <<< OK;PMSTART
+2026-12-10 19:32:41  <<< OK;PMSET
+2026-12-10 19:32:41  <<< OK;PMSTART
+2026-12-10 20:04:58  Automatik: Schritt 25: Temperatur stabil (Änderung 0.15 / 0.06 K in 10:00, Abweichung -0.67 / +1.25 K, Wartezeit gesamt 32:17)
+2026-12-10 20:04:58  Automatik: Schritt 26/28: EIS-Messung alle Zellen + Stack (Messung 13)
+2026-12-10 20:04:58  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 20:04:58  <<< OK;EIS
+2026-12-10 20:04:58  EIS Zelle 1 (YF218) gestartet
+2026-12-10 20:06:07  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_Vorlauf\Messung_M013_S26_C1.txt
+2026-12-10 20:06:41  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_C1.txt
+2026-12-10 20:06:41  EIS Zelle 2 (YF299) gestartet
+2026-12-10 20:07:49  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_Vorlauf\Messung_M013_S26_C2.txt
+2026-12-10 20:08:24  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_C2.txt
+2026-12-10 20:08:24  EIS Stack gestartet
+2026-12-10 20:09:32  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_Vorlauf\Messung_M013_S26_S.txt
+2026-12-10 20:10:07  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_S.txt
+2026-12-10 20:10:07  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 20:10:07  >>> PMSET;1;2500
+2026-12-10 20:10:07  >>> PMSTART;1
+2026-12-10 20:10:07  >>> PMSET;2;2500
+2026-12-10 20:10:07  >>> PMSTART;2
+2026-12-10 20:10:07  Automatik: Schritt 27/28: Solltemperaturen Z1 25 °C, Z2 25 °C
+2026-12-10 20:10:07  <<< OK;PMSET
+2026-12-10 20:10:07  <<< OK;PMSTART
+2026-12-10 20:10:07  <<< OK;PMSET
+2026-12-10 20:10:07  <<< OK;PMSTART
+2026-12-10 20:40:54  Automatik: Schritt 27: Temperatur stabil (Änderung 0.08 / 0.15 K in 10:00, Abweichung -0.64 / -0.45 K, Wartezeit gesamt 30:47)
+2026-12-10 20:40:54  Automatik: Schritt 28/28: EIS-Messung alle Zellen + Stack (Messung 14)
+2026-12-10 20:40:54  >>> EIS;ALLS;0;51;5;0;1;1;3;0;1
+2026-12-10 20:40:54  <<< OK;EIS
+2026-12-10 20:40:54  EIS Zelle 1 (YF218) gestartet
+2026-12-10 20:42:02  Vorlaufmessung Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_Vorlauf\Messung_M014_S28_25C_C1.txt
+2026-12-10 20:42:37  EIS Zelle 1 (YF218) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_C1.txt
+2026-12-10 20:42:37  EIS Zelle 2 (YF299) gestartet
+2026-12-10 20:43:45  Vorlaufmessung Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_Vorlauf\Messung_M014_S28_25C_C2.txt
+2026-12-10 20:44:20  EIS Zelle 2 (YF299) fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_C2.txt
+2026-12-10 20:44:20  EIS Stack gestartet
+2026-12-10 20:45:28  Vorlaufmessung Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_Vorlauf\Messung_M014_S28_25C_S.txt
+2026-12-10 20:46:02  EIS Stack fertig: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_S.txt
+2026-12-10 20:46:02  Messauftrag beendet: 3 von 3 erfolgreich
+2026-12-10 20:46:02  Automatik: Schrittliste abgeschlossen (14 EIS-Messung(en))
+2026-12-10 20:46:02  >>> PMSET;1;2500
+2026-12-10 20:46:02  >>> PMSTART;1
+2026-12-10 20:46:03  >>> PMSET;2;2500
+2026-12-10 20:46:03  >>> PMSTART;2
+2026-12-10 20:46:03  Automatik: Zellen werden auf 25 °C temperiert, danach wird die Temperaturregelung ausgeschaltet
+2026-12-10 20:46:03  <<< OK;PMSET
+2026-12-10 20:46:03  <<< OK;PMSTART
+2026-12-10 20:46:03  >>> PMSTOP;1
+2026-12-10 20:46:03  >>> PMSTOP;2
+2026-12-10 20:46:03  Automatik: 25 °C erreicht (nach 0:00) - Temperaturregelung ausgeschaltet
+2026-12-10 20:46:03  Automatik beendet: Automatik abgeschlossen (14 Messung(en)) - 25 °C erreicht, Temperaturregelung aus

@@ -1709,9 +1709,13 @@ function MM_GUI()
         end
         for p = 1:size(points, 1)
             i = points{p, 1};
+            vAlign = 'bottom';
+            if i == n
+                vAlign = 'top';                          % Endfrequenz rechts unter dem letzten Punkt (sonst
+            end                                          % oft ueber dem Rand / in der Ueberschrift)
             text(ax, x(i), y(i), sprintf('  %s%s', points{p, 2}, formatFrequency(fHz(i))), ...
                  'Color', get(h, 'Color'), 'FontSize', FREQ_LABEL_FONT_SIZE, 'Tag', FREQ_LABEL_TAG, ...
-                 'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom', 'Clipping', 'on');
+                 'HorizontalAlignment', 'left', 'VerticalAlignment', vAlign, 'Clipping', 'on');
         end
     end
 
@@ -1959,7 +1963,7 @@ function MM_GUI()
                          'history', {repmat({zeros(0, 2)}, 1, n)}, 'criterion', get(hAutoCrit, 'Value'), 'job', job, ...
                          'stableSince', NaT, 'stepStart', NaT, 'waitUntil', NaT, 'queue', {{}}, 'failed', {{}}, ...
                          'sentTarget', '', 'sentAt', NaT, 'eisBegun', false, 'eisCount', 0, ...
-                         'ivalDone', 0, 'ivalStart', NaT, 'ivalPreNext', true, 'ivalPreS', 0, ...
+                         'tempStable', false, 'ivalDone', 0, 'ivalStart', NaT, 'ivalPreNext', true, 'ivalPreS', 0, ...
                          'ivalPreMode', get(hPrecondMode, 'Value'), 'curPrecond', false, 'curPreS', 0, ...
                          'tStart', datetime('now'), 'histN', 0, 'histT', nan(AUTO_HIST_CHUNK, 1), ...
                          'histTab', nan(AUTO_HIST_CHUNK, n), 'histPm', nan(AUTO_HIST_CHUNK, n), ...
@@ -2058,6 +2062,7 @@ function MM_GUI()
 
     % Sollwerte eines Temperatur-/Sollwertschritts an die PMs, Regelung einschalten
     function autoApplySetpoints(st)
+        autoRun.tempStable = false;                      % neue Sollwerte: Temperaturbedingung (noch) nicht erfuellt
         set_ = find(~isnan(st.temps));
         autoRun.setpoints(set_) = st.temps(set_);
         autoRun.cells = reshape(union(autoRun.cells, set_), 1, []);
@@ -2186,6 +2191,7 @@ function MM_GUI()
         if inTol && held >= autoRun.holdS
             autoLog(sprintf('Schritt %d: Temperatur %s gehalten (Wartezeit gesamt %s)', ...
                             pc, minSec(autoRun.holdS), minSec(seconds(nowT - autoRun.stepStart))));
+            autoRun.tempStable = true;               % Messungen bis zum naechsten Sollwert: T Soll im Dateinamen
             autoAdvance();
         end
     end
@@ -2228,6 +2234,7 @@ function MM_GUI()
         if stable
             autoLog(sprintf('Schritt %d: Temperatur stabil (Änderung %s K in %s, Abweichung %s K, Wartezeit gesamt %s)', ...
                             pc, spanList(span), minSec(autoRun.holdS), deviationList(dev), minSec(tS)));
+            autoRun.tempStable = true;               % Messungen bis zum naechsten Sollwert: T Soll im Dateinamen
             autoAdvance();
         end
     end
@@ -2322,16 +2329,13 @@ function MM_GUI()
         autoRun.eisCount = autoRun.eisCount + 1;
         autoRun.eisT(end + 1, 1)    = seconds(datetime('now') - autoRun.tStart);   % Beginn (Verlauf)
         autoRun.eisEndT(end + 1, 1) = NaN;                                          % Ende: EISDONE
-        if target(1) == 'C'
-            measured = str2double(target(2:end));
-        else
-            measured = 1:numel(cfg.bmAddr);
-        end
-        measured = measured(measured <= autoRun.n);
         info = autoRun.job.info;
         info.folder    = autoRun.folder;
-        info.baseName  = sprintf('%s_M%03d_S%02d%s', autoRun.job.info.baseName, autoRun.eisCount, autoRun.pc, ...
-                                 temperatureSuffix(autoRun.setpoints(measured)));
+        info.baseName  = sprintf('%s_M%03d_S%02d', autoRun.job.info.baseName, autoRun.eisCount, autoRun.pc);
+        info.setpoints = [];                         % nur nach erfuellter Temperaturbedingung: T Soll der
+        if autoRun.tempStable                        % gemessenen Zellen im Dateinamen (EIS_Textdatei_schreiben)
+            info.setpoints = autoRun.setpoints;
+        end
         info.comment   = strtrim(sprintf('%s [Automatik Schritt %d/%d%s, Messung %d, T Soll %s]', autoRun.job.info.comment, ...
                                          autoRun.pc, autoStepCount(), loopText(autoRun.pc), autoRun.eisCount, ...
                                          setpointText(autoRun.cells)));
@@ -2717,14 +2721,6 @@ function MM_GUI()
 
     function s = deviationList(dev)
         s = strjoin(arrayfun(@(x) sprintf('%+.2f', x), dev, 'UniformOutput', false), ' / ');
-    end
-
-    % Dateinamenszusatz: _22_5C, wenn alle gemessenen Zellen dieselbe Solltemperatur haben
-    function s = temperatureSuffix(temps)
-        s = '';
-        if ~isempty(temps) && ~any(isnan(temps)) && all(temps == temps(1))
-            s = ['_' strrep(sprintf('%g', temps(1)), '.', '_') 'C'];
-        end
     end
 
     function s = minSec(sec)

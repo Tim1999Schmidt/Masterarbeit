@@ -1,0 +1,76 @@
+# Stack_Kopplung
+# 
+# Kopplungsimpedanz Z_s der parallelen Zweige (T-Ersatzschaltbild der Gegeninduktivitaet)
+# Modell: Z_Stack = Z_s + (Summe_k 1/(Z_k + Z_K,k - Z_s))^-1
+# Mittelwert aus 14 Messung(en), Kontaktierung: Messdaten, Temperatur: Auto, max, Temperaturunterschied der Zellen: Inf K
+# L_s = 7,06e-08 H (Mittel ueber f >= 300 Hz)
+# max, Streuung zwischen den Messungen = 2,29e-05 Ohm
+# Messung 1: Messung_M001_S02_25C_S (L_s = 7,022e-08 H)
+# Messung 2: Messung_M002_S04_S (L_s = 7,091e-08 H)
+# Messung 3: Messung_M003_S06_35C_S (L_s = 7,056e-08 H)
+# Messung 4: Messung_M004_S08_S (L_s = 7,096e-08 H)
+# Messung 5: Messung_M005_S10_45C_S (L_s = 7,114e-08 H)
+# Messung 6: Messung_M006_S12_S (L_s = 7,064e-08 H)
+# Messung 7: Messung_M007_S14_S (L_s = 7,027e-08 H)
+# Messung 8: Messung_M008_S16_S (L_s = 7,031e-08 H)
+# Messung 9: Messung_M009_S18_S (L_s = 7,039e-08 H)
+# Messung 10: Messung_M010_S20_5C_S (L_s = 7,08e-08 H)
+# Messung 11: Messung_M011_S22_S (L_s = 7,067e-08 H)
+# Messung 12: Messung_M012_S24_15C_S (L_s = 7,033e-08 H)
+# Messung 13: Messung_M013_S26_S (L_s = 7,076e-08 H)
+# Messung 14: Messung_M014_S28_25C_S (L_s = 7,046e-08 H)
+# Kontaktierung Messung 1: Zelle 1: Messdaten, interpoliert auf 25,00 degC (PT1000) aus Stack_Kontaktierung_5_C-Zelle1_S_Kontaktierung (5,00 degC), Zelle_1_Kontaktierung_25°C (25,02 degC), Stack_Kontaktierung_45_C-Zelle1_S_Kontaktierung (45,01 degC); Zelle 2: Messdaten, interpoliert auf 25,02 degC (PT1000) aus Stack_Kontaktierung_5_C-Zelle2_S_Kontaktierung (4,99 degC), Zelle_2_Kontaktierung_25°C (24,99 degC), Stack_Kontaktierung_45_C-Zelle2_S_Kontaktierung (44,98 degC)
+
+     freq/Hz	     Re(Z)/Ohm	     Im(Z)/Ohm
+     7812,50	    0,00041845	    0,00332800
+     6250,00	    0,00027591	    0,00270273
+     5208,33	    0,00018753	    0,00226494
+     4464,29	    0,00013926	    0,00195458
+     3906,25	    0,00010735	    0,00171715
+     3125,00	    0,00006413	    0,00137798
+     2604,17	    0,00004022	    0,00114898
+     2232,14	    0,00002630	    0,00098427
+     1953,13	    0,00002495	    0,00086471
+     1562,50	    0,00001346	    0,00069323
+     1302,08	    0,00001467	    0,00058008
+     1116,07	    0,00000665	    0,00049666
+      976,56	    0,00001088	    0,00043817
+      781,25	    0,00000503	    0,00034874
+      651,04	    0,00000288	    0,00029343
+      558,04	    0,00000265	    0,00025113
+      488,28	    0,00000176	    0,00021940
+      390,63	    0,00000221	    0,00017814
+      325,52	    0,00000603	    0,00014861
+      279,02	   -0,00000058	    0,00012776
+      244,14	   -0,00000110	    0,00011209
+      195,31	    0,00000368	    0,00008748
+      162,76	   -0,00000224	    0,00007613
+      139,51	    0,00000469	    0,00006505
+      122,07	    0,00000148	    0,00005610
+       97,66	   -0,00000020	    0,00004512
+       81,38	    0,00000299	    0,00003991
+       69,75	    0,00000088	    0,00003171
+       61,04	   -0,00000267	    0,00002813
+       48,83	   -0,00000279	    0,00002102
+       40,69	    0,00000113	    0,00001750
+       34,88	   -0,00000253	    0,00001814
+       30,52	   -0,00000136	    0,00001091
+       24,41	   -0,00000251	    0,00001345
+       20,35	   -0,00000162	    0,00000832
+       17,44	    0,00000047	    0,00000865
+       15,26	   -0,00000093	    0,00000685
+       12,21	   -0,00000583	    0,00000243
+       10,17	   -0,00000485	    0,00000853
+        8,72	   -0,00000145	    0,00000569
+        7,63	   -0,00000155	    0,00000049
+        6,10	   -0,00000345	   -0,00000001
+        5,09	    0,00000333	   -0,00000046
+        4,36	   -0,00000322	    0,00000045
+        3,81	    0,00000479	    0,00000034
+        3,05	   -0,00000234	    0,00000096
+        2,54	   -0,00000236	    0,00000217
+        2,18	   -0,00000355	   -0,00000121
+        1,91	    0,00000032	    0,00000078
+        1,53	    0,00000458	   -0,00000188
+        1,27	    0,00000141	    0,00000307
+        1,09	   -0,00000020	    0,00000053

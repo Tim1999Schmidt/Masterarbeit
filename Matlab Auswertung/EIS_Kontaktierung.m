@@ -27,6 +27,14 @@ function erg = EIS_Kontaktierung(einzelDatei, stackDatei, varargin)
 %     - Diagramme: Nyquist und Re/Im ueber f (Messdifferenz und Modell)
 %     - erg: Struktur mit dem Modell (Parameter, Funktion), f, Z (Messung), Zmodell
 %
+%   Der Kopf der Ausgabedatei enthaelt die Temperatur der Zelle waehrend der Bestimmung
+%   ("# Kontakt-Temperatur: BM k, T_PT1000 = ..., T_Tab = ...", Mittel aus Einzel- und
+%   Stackmessung). Die Kontaktierung ist temperaturabhaengig (ca. 29 uOhm/K je Zelle im
+%   Aufbau 2026-12); mit Dateien bei mehreren Temperaturen interpolieren EIS_Stack_Korrektur
+%   und EIS_Kopplung auf die Temperatur der Messung (EIS_Kontakt_Impedanz).
+%   Die Kopplung der Zweige bei mehreren verbundenen Zellen ist hier nicht enthalten (nur
+%   eine Zelle an der Rail), siehe EIS_Kopplung.
+%
 %   Liegen die Frequenzen der beiden Messungen unterschiedlich, wird die
 %   Einzelzellmessung ueber log(f) auf die Frequenzen der Stackmessung interpoliert.
 %   Dateiformate: siehe EIS_Datei_lesen.
@@ -78,6 +86,15 @@ function erg = EIS_Kontaktierung(einzelDatei, stackDatei, varargin)
                 'ist die Reihenfolge Einzel/Stack richtig?']);
     end
 
+    % ---- Temperatur der Zelle (fuer die Interpolation zwischen Kontaktierungsdateien) ----
+    bm = NaN;
+    if ~isempty(einzel.zellen)
+        bm = einzel.zellen(1).bm;
+    elseif ~isempty(stack.zellen)
+        bm = stack.zellen(1).bm;
+    end
+    tZelle = EIS_Zell_Temperatur(bm, einzel, stack);
+
     % ---- Ersatzschaltbild ----
     km = EIS_Kontakt_Modell(f, z, modell);
 
@@ -91,11 +108,15 @@ function erg = EIS_Kontaktierung(einzelDatei, stackDatei, varargin)
         fprintf('  Hinweis: %s\n', km.hinweis);
     end
     fprintf('  Restfehler (RMS) = %.2f uOhm\n', km.fehlerRms * MIKRO);
+    fprintf('  Temperatur Zelle (BM %s): PT1000 %s, Tab %s\n', zahlText(bm, '%d'), ...
+            zahlText(tZelle.pt1000, '%.2f degC'), zahlText(tZelle.tab, '%.2f degC'));
 
     % ---- Dateien ----
     kopf = {'Kontaktierung = Stackmessung - Einzelzellmessung', ...
             sprintf('Stackmessung: %s', stack.name), ...
             sprintf('Einzelzellmessung: %s', einzel.name), ...
+            sprintf('Kontakt-Temperatur: BM %s, T_PT1000 = %s, T_Tab = %s (Mittel aus Einzel- und Stackmessung)', ...
+                    zahlText(bm, '%d'), zahlText(tZelle.pt1000, '%.3f degC'), zahlText(tZelle.tab, '%.3f degC')), ...
             sprintf('Ersatzschaltbild: %s', modell)};
     for k = 1:numel(km.namen)
         kopf{end + 1} = sprintf('%s = %.6g %s', km.namen{k}, km.werte(k), einheit(km.namen{k})); %#ok<AGROW>
@@ -132,6 +153,14 @@ function erg = EIS_Kontaktierung(einzelDatei, stackDatei, varargin)
     xlabel(axB, 'f [Hz]'); ylabel(axB, 'Z [m\Omega]');
     title(axB, 'Re und Im ueber der Frequenz');
     legend(axB, {'Re (Messung)', 'Im (Messung)', 'Re (Modell)', 'Im (Modell)'}, 'Location', 'best');
+end
+
+function t = zahlText(x, format)
+    if isfinite(x)
+        t = sprintf(format, x);
+    else
+        t = 'unbekannt';
+    end
 end
 
 function e = einheit(name)

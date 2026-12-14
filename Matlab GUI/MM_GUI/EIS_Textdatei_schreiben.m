@@ -3,12 +3,15 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
 %
 %   m           : Messung (Felder target, cells [BM U_mV T_degC], data [Index f_Hz Re_uOhm Im_uOhm],
 %                 pm (letzte PM-Werte), start, onRail = Einzelzelle mit Zellen an der Rail gemessen)
-%   jobInfo     : Einstellungen des Auftrags (folder, baseName, timestamp, comment, cellNames, settings)
+%   jobInfo     : Einstellungen des Auftrags (folder, baseName, timestamp, comment, cellNames, settings,
+%                 optional setpoints = Solltemperaturen aller Zellen, nur wenn die Temperaturbedingung
+%                 der Automatik erfuellt ist -> T Soll der gemessenen Zellen im Dateinamen)
 %   targetLabel : Bezeichnung des Messobjekts, z. B. 'Zelle 1 (Zelle_A)' oder 'Stack'
 %
 % Ordner : <Zielordner>/<Dateiname>_<Zeitstempel>/  (ein Ordner je Messauftrag)
 % Datei  : <Dateiname>_<Ziel>.txt  und  <Dateiname>_<Ziel>_Komma.txt (Dezimalkomma),
-%          Einzelzelle an der Rail: <Dateiname>_<Ziel>_Rail.txt
+%          Einzelzelle an der Rail: <Dateiname>_<Ziel>_Rail.txt; mit setpoints zusaetzlich
+%          _25C (alle gemessenen Zellen gleich) bzw. _Z1-25C_Z2-35C (Stack, verschiedene Sollwerte)
 % Aufbau wie bei der Zellhalter-GUI: Kopfzeilen mit '#', dann Spalten
 % freq/Hz, Re(Z)/Ohm, Im(Z)/Ohm.
 
@@ -26,6 +29,14 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
     baseName = sprintf('%s_%s', jobInfo.baseName, m.target);
     if onRail
         baseName = [baseName RAIL_SUFFIX];
+    end
+    measured = measuredCells(m.target, onRail, jobInfo.settings);
+    spText = '';
+    if isfield(jobInfo, 'setpoints') && ~isempty(jobInfo.setpoints) && ~isempty(measured) && ...
+            all(measured <= numel(jobInfo.setpoints)) && ~any(isnan(jobInfo.setpoints(measured)))
+        sp = jobInfo.setpoints(measured);
+        baseName = [baseName setpointSuffix(measured, sp)];
+        spText = strjoin(arrayfun(@(k, t) sprintf('Zelle %d = %g °C', k, t), measured, sp, 'UniformOutput', false), ', ');
     end
     fullFilePath = fullfile(folder, [baseName '.txt']);
 
@@ -51,9 +62,19 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
     end
     for k = 1:numel(m.pm)
         if ~isempty(m.pm(k).tAct)
-            fprintf(fid, '# PM %d   T_Soll: %6.2f °C   T_Ist: %6.2f °C   T_PT1000: %6.2f °C\n', ...
-                    k, m.pm(k).tSet, m.pm(k).tAct, m.pm(k).tPt);
+            reg = '';
+            if isfield(m.pm(k), 'running') && ~isempty(m.pm(k).running)
+                reg = '   Regelung: aus';
+                if m.pm(k).running
+                    reg = '   Regelung: ein';
+                end
+            end
+            fprintf(fid, '# PM %d   T_Soll: %6.2f °C   T_Ist: %6.2f °C   T_PT1000: %6.2f °C%s\n', ...
+                    k, m.pm(k).tSet, m.pm(k).tAct, m.pm(k).tPt, reg);
         end
+    end
+    if ~isempty(spText)
+        fprintf(fid, '# Temperaturbedingung erfuellt (Automatik), T Soll: %s\n', spText);
     end
     if strcmp(m.target, 'S') && isfield(s, 'stackCells')
         fprintf(fid, '# Stack: an der Rail verbunden (CONNECT_Z = 1): Zelle %s\n', s.stackCells);
@@ -84,4 +105,29 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
     assert(fid > 0, 'Konnte Komma-Datei nicht schreiben');
     fwrite(fid, strrep(txt, '.', ','));
     fclose(fid);
+end
+
+% gemessene Zellen: Zelle k bei C<k>; Stack und Einzelzelle an der Rail: alle Zellen an der Rail
+function cells = measuredCells(target, onRail, s)
+    cells = [];
+    if target(1) == 'C' && ~onRail
+        cells = str2double(target(2:end));
+    elseif isfield(s, 'stackCells') && ~isempty(s.stackCells)
+        cells = str2double(strsplit(s.stackCells, ','));
+        cells = cells(~isnan(cells));
+    end
+    cells = reshape(cells, 1, []);
+end
+
+% _25C (alle gleich, Dezimaltrennzeichen als _) bzw. _Z1-25C_Z2-35C
+function s = setpointSuffix(cells, sp)
+    num = @(t) strrep(sprintf('%g', t), '.', '_');
+    if all(sp == sp(1))
+        s = ['_' num(sp(1)) 'C'];
+    else
+        s = [sprintf('_Z%d-', cells(1)) num(sp(1)) 'C'];
+        for i = 2:numel(cells)
+            s = [s sprintf('_Z%d-', cells(i)) num(sp(i)) 'C']; %#ok<AGROW>
+        end
+    end
 end

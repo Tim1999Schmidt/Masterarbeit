@@ -9,6 +9,10 @@ function fig = EIS_Nyquist_Vergleich(varargin)
 %       eigene Legendentexte (Standard: Dateinamen)
 %   EIS_Nyquist_Vergleich(..., 'Frequenzen', false)
 %       Start- und Endfrequenz nicht beschriften (Standard: true)
+%   EIS_Nyquist_Vergleich(..., 'Bereich', [fMin fMax])
+%       nur diese Frequenzen [Hz] zeichnen; ohne Angabe fragt ein Dialog (Vorgabe: Bereich
+%       des TLE9010, 1,08 Hz bis 7,8125 kHz; leeres Feld = keine Grenze)
+%   Ueberschrift: Zellnamen und Solltemperaturen aus den Kopfzeilen der Dateien (EIS_Titel).
 %   fig = EIS_Nyquist_Vergleich(...)
 %       gibt die Figure zurueck (z. B. fuer exportgraphics)
 %
@@ -21,18 +25,29 @@ function fig = EIS_Nyquist_Vergleich(varargin)
     LABEL_FONT_SIZE = 8;
     HZ_PER_KHZ      = 1e3;
 
-    [dateien, legende, mitFrequenzen] = argumenteLesen(varargin);
+    [dateien, legende, mitFrequenzen, bereich] = argumenteLesen(varargin);
+    fig = [];
     if isempty(dateien)
-        fig = [];
         return;
     end
+    if isempty(bereich)
+        [bereich, ok] = EIS_Bereich_waehlen();
+        if ~ok
+            return;
+        end
+    end
+    daten = cellfun(@(f) EIS_Bereich_anwenden(EIS_Datei_lesen(f), bereich), dateien, 'UniformOutput', false);
 
     fig = figure('Color', 'w', 'Name', 'Nyquist-Vergleich', 'NumberTitle', 'off');
     ax = axes(fig);
     hold(ax, 'on'); grid(ax, 'on'); box(ax, 'on');
 
     for k = 1:numel(dateien)
-        d = EIS_Datei_lesen(dateien{k});
+        d = daten{k};
+        if isempty(d.f)
+            warning('EIS_Nyquist_Vergleich:leer', '%s: keine Messpunkte im gewaehlten Frequenzbereich', d.name);
+            continue;
+        end
         x = d.re * MILLI_PER_UNIT;
         y = -d.im * MILLI_PER_UNIT;
         if ~isempty(legende)
@@ -44,21 +59,21 @@ function fig = EIS_Nyquist_Vergleich(varargin)
         h.UserData = d.f;
         frequenzDatentipp(h);
         if mitFrequenzen
-            beschrifte(ax, x(1),   y(1),   d.f(1),   h.Color);
-            beschrifte(ax, x(end), y(end), d.f(end), h.Color);
+            beschrifte(ax, x(1),   y(1),   d.f(1),   h.Color, 'bottom');
+            beschrifte(ax, x(end), y(end), d.f(end), h.Color, 'top');   % rechts unter dem letzten Punkt
         end
     end
 
     axis(ax, 'equal');
     xlabel(ax, 'Re(Z) [m\Omega]');
     ylabel(ax, '-Im(Z) [m\Omega]');
-    title(ax, 'Nyquist-Diagramm');
+    title(ax, EIS_Titel(daten, 'Nyquist-Diagramm'), 'Interpreter', 'none');
     legend(ax, 'show', 'Location', 'best', 'Interpreter', 'none');
 
     % ---- lokale Hilfsfunktionen (nutzen die Konstanten oben) ----
-    function beschrifte(a, xp, yp, fHz, farbe)
+    function beschrifte(a, xp, yp, fHz, farbe, vAusrichtung)
         text(a, xp, yp, ['  ' frequenzText(fHz)], 'Color', farbe, 'FontSize', LABEL_FONT_SIZE, ...
-             'HorizontalAlignment', 'left', 'VerticalAlignment', 'bottom', 'Clipping', 'on');
+             'HorizontalAlignment', 'left', 'VerticalAlignment', vAusrichtung, 'Clipping', 'on');
     end
 
     function s = frequenzText(fHz)
@@ -87,16 +102,19 @@ function frequenzDatentipp(h)
     end
 end
 
-function [dateien, legende, mitFrequenzen] = argumenteLesen(args)
+function [dateien, legende, mitFrequenzen, bereich] = argumenteLesen(args)
     legende = {};
     mitFrequenzen = true;
+    bereich = [];
     dateien = {};
     k = 1;
     while k <= numel(args)
         a = args{k};
-        if (ischar(a) || isstring(a)) && any(strcmpi(a, {'Legende', 'Frequenzen'})) && k < numel(args)
+        if (ischar(a) || isstring(a)) && any(strcmpi(a, {'Legende', 'Frequenzen', 'Bereich'})) && k < numel(args)
             if strcmpi(a, 'Legende')
                 legende = cellstr(args{k + 1});
+            elseif strcmpi(a, 'Bereich')
+                bereich = args{k + 1};
             else
                 mitFrequenzen = logical(args{k + 1});
             end

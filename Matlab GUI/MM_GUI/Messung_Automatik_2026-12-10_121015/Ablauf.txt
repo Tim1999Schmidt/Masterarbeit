@@ -1,0 +1,104 @@
+2026-12-10 12:10:16  gestartet: 28 Schritt(e), stabil bei Änderung < 0.15 K in 10 min, Sensor T Tab (BM-Sensor), Ordner C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015
+2026-12-10 12:10:16  Schritt 1/28: Solltemperaturen Z1 25 °C, Z2 25 °C
+2026-12-10 12:20:48  Schritt 1: Temperatur stabil (Änderung 0.14 / 0.13 K in 10:00, Abweichung -1.00 / -0.61 K, Wartezeit gesamt 10:32)
+2026-12-10 12:20:48  Schritt 2/28: EIS-Messung alle Zellen + Stack (Messung 1)
+2026-12-10 12:22:32  Schritt 2: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_C1.txt
+2026-12-10 12:24:14  Schritt 2: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_C2.txt
+2026-12-10 12:25:57  Schritt 2: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M001_S02_25C_2026-12-10_122048\Messung_M001_S02_25C_S.txt
+2026-12-10 12:25:57  Schritt 2/28 abgeschlossen
+2026-12-10 12:25:57  Schritt 3/28: Solltemperaturen Z1 35 °C, Z2 25 °C
+2026-12-10 13:00:37  Schritt 3: Temperatur stabil (Änderung 0.14 / 0.06 K in 10:00, Abweichung -3.06 / -0.39 K, Wartezeit gesamt 34:39)
+2026-12-10 13:00:37  Schritt 4/28: EIS-Messung alle Zellen + Stack (Messung 2)
+2026-12-10 13:02:22  Schritt 4: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_C1.txt
+2026-12-10 13:04:04  Schritt 4: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_C2.txt
+2026-12-10 13:05:46  Schritt 4: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M002_S04_2026-12-10_130037\Messung_M002_S04_S.txt
+2026-12-10 13:05:46  Schritt 4/28 abgeschlossen
+2026-12-10 13:05:47  Schritt 5/28: Solltemperaturen Z1 35 °C, Z2 35 °C
+2026-12-10 13:37:47  Schritt 5: Temperatur stabil (Änderung 0.09 / 0.15 K in 10:00, Abweichung -2.98 / -2.07 K, Wartezeit gesamt 32:00)
+2026-12-10 13:37:47  Schritt 6/28: EIS-Messung alle Zellen + Stack (Messung 3)
+2026-12-10 13:39:30  Schritt 6: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_C1.txt
+2026-12-10 13:41:12  Schritt 6: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_C2.txt
+2026-12-10 13:42:55  Schritt 6: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M003_S06_35C_2026-12-10_133747\Messung_M003_S06_35C_S.txt
+2026-12-10 13:42:55  Schritt 6/28 abgeschlossen
+2026-12-10 13:42:55  Schritt 7/28: Solltemperaturen Z1 45 °C, Z2 35 °C
+2026-12-10 14:21:14  Schritt 7: Temperatur stabil (Änderung 0.13 / 0.10 K in 10:00, Abweichung -5.61 / -2.01 K, Wartezeit gesamt 38:18)
+2026-12-10 14:21:14  Schritt 8/28: EIS-Messung alle Zellen + Stack (Messung 4)
+2026-12-10 14:22:57  Schritt 8: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_C1.txt
+2026-12-10 14:24:40  Schritt 8: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_C2.txt
+2026-12-10 14:26:23  Schritt 8: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M004_S08_2026-12-10_142114\Messung_M004_S08_S.txt
+2026-12-10 14:26:23  Schritt 8/28 abgeschlossen
+2026-12-10 14:26:23  Schritt 9/28: Solltemperaturen Z1 45 °C, Z2 45 °C
+2026-12-10 15:01:03  Schritt 9: Temperatur stabil (Änderung 0.13 / 0.15 K in 10:00, Abweichung -5.73 / -3.63 K, Wartezeit gesamt 34:40)
+2026-12-10 15:01:03  Schritt 10/28: EIS-Messung alle Zellen + Stack (Messung 5)
+2026-12-10 15:02:46  Schritt 10: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_C1.txt
+2026-12-10 15:04:29  Schritt 10: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_C2.txt
+2026-12-10 15:06:12  Schritt 10: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M005_S10_45C_2026-12-10_150103\Messung_M005_S10_45C_S.txt
+2026-12-10 15:06:12  Schritt 10/28 abgeschlossen
+2026-12-10 15:06:12  Schritt 11/28: Solltemperaturen Z1 35 °C, Z2 45 °C
+2026-12-10 15:36:40  Schritt 11: Temperatur stabil (Änderung 0.15 / 0.08 K in 10:00, Abweichung -3.05 / -3.60 K, Wartezeit gesamt 30:28)
+2026-12-10 15:36:40  Schritt 12/28: EIS-Messung alle Zellen + Stack (Messung 6)
+2026-12-10 15:38:23  Schritt 12: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_C1.txt
+2026-12-10 15:40:06  Schritt 12: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_C2.txt
+2026-12-10 15:41:49  Schritt 12: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M006_S12_2026-12-10_153640\Messung_M006_S12_S.txt
+2026-12-10 15:41:49  Schritt 12/28 abgeschlossen
+2026-12-10 15:41:49  Schritt 13/28: Solltemperaturen Z1 25 °C, Z2 35 °C
+2026-12-10 16:16:23  Schritt 13: Temperatur stabil (Änderung 0.14 / 0.13 K in 10:00, Abweichung -0.66 / -2.05 K, Wartezeit gesamt 34:33)
+2026-12-10 16:16:23  Schritt 14/28: EIS-Messung alle Zellen + Stack (Messung 7)
+2026-12-10 16:18:06  Schritt 14: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_C1.txt
+2026-12-10 16:19:49  Schritt 14: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_C2.txt
+2026-12-10 16:21:32  Schritt 14: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M007_S14_2026-12-10_161623\Messung_M007_S14_S.txt
+2026-12-10 16:21:32  Schritt 14/28 abgeschlossen
+2026-12-10 16:21:32  Schritt 15/28: Solltemperaturen Z1 15 °C, Z2 25 °C
+2026-12-10 16:53:48  Schritt 15: Temperatur stabil (Änderung 0.15 / 0.14 K in 10:00, Abweichung +2.16 / -0.39 K, Wartezeit gesamt 32:16)
+2026-12-10 16:53:48  Schritt 16/28: EIS-Messung alle Zellen + Stack (Messung 8)
+2026-12-10 16:55:32  Schritt 16: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_C1.txt
+2026-12-10 16:57:14  Schritt 16: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_C2.txt
+2026-12-10 16:58:57  Schritt 16: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M008_S16_2026-12-10_165348\Messung_M008_S16_S.txt
+2026-12-10 16:58:57  Schritt 16/28 abgeschlossen
+2026-12-10 16:58:57  Schritt 17/28: Solltemperaturen Z1 5 °C, Z2 15 °C
+2026-12-10 17:33:25  Schritt 17: Temperatur stabil (Änderung 0.14 / 0.12 K in 10:00, Abweichung +4.70 / +1.27 K, Wartezeit gesamt 34:27)
+2026-12-10 17:33:25  Schritt 18/28: EIS-Messung alle Zellen + Stack (Messung 9)
+2026-12-10 17:35:08  Schritt 18: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_C1.txt
+2026-12-10 17:36:51  Schritt 18: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_C2.txt
+2026-12-10 17:38:33  Schritt 18: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M009_S18_2026-12-10_173325\Messung_M009_S18_S.txt
+2026-12-10 17:38:33  Schritt 18/28 abgeschlossen
+2026-12-10 17:38:33  Schritt 19/28: Solltemperaturen Z1 5 °C, Z2 5 °C
+2026-12-10 18:14:53  Schritt 19: Temperatur stabil (Änderung 0.09 / 0.14 K in 10:00, Abweichung +4.56 / +3.02 K, Wartezeit gesamt 36:19)
+2026-12-10 18:14:53  Schritt 20/28: EIS-Messung alle Zellen + Stack (Messung 10)
+2026-12-10 18:16:36  Schritt 20: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_C1.txt
+2026-12-10 18:18:19  Schritt 20: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_C2.txt
+2026-12-10 18:20:02  Schritt 20: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M010_S20_5C_2026-12-10_181453\Messung_M010_S20_5C_S.txt
+2026-12-10 18:20:02  Schritt 20/28 abgeschlossen
+2026-12-10 18:20:02  Schritt 21/28: Solltemperaturen Z1 15 °C, Z2 5 °C
+2026-12-10 18:50:51  Schritt 21: Temperatur stabil (Änderung 0.15 / 0.07 K in 10:00, Abweichung +1.79 / +2.98 K, Wartezeit gesamt 30:49)
+2026-12-10 18:50:51  Schritt 22/28: EIS-Messung alle Zellen + Stack (Messung 11)
+2026-12-10 18:52:34  Schritt 22: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_C1.txt
+2026-12-10 18:54:17  Schritt 22: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_C2.txt
+2026-12-10 18:55:59  Schritt 22: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M011_S22_2026-12-10_185051\Messung_M011_S22_S.txt
+2026-12-10 18:55:59  Schritt 22/28 abgeschlossen
+2026-12-10 18:55:59  Schritt 23/28: Solltemperaturen Z1 15 °C, Z2 15 °C
+2026-12-10 19:27:32  Schritt 23: Temperatur stabil (Änderung 0.07 / 0.14 K in 10:00, Abweichung +1.83 / +1.26 K, Wartezeit gesamt 31:33)
+2026-12-10 19:27:32  Schritt 24/28: EIS-Messung alle Zellen + Stack (Messung 12)
+2026-12-10 19:29:15  Schritt 24: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_C1.txt
+2026-12-10 19:30:58  Schritt 24: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_C2.txt
+2026-12-10 19:32:41  Schritt 24: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M012_S24_15C_2026-12-10_192732\Messung_M012_S24_15C_S.txt
+2026-12-10 19:32:41  Schritt 24/28 abgeschlossen
+2026-12-10 19:32:41  Schritt 25/28: Solltemperaturen Z1 25 °C, Z2 15 °C
+2026-12-10 20:04:58  Schritt 25: Temperatur stabil (Änderung 0.15 / 0.06 K in 10:00, Abweichung -0.67 / +1.25 K, Wartezeit gesamt 32:17)
+2026-12-10 20:04:58  Schritt 26/28: EIS-Messung alle Zellen + Stack (Messung 13)
+2026-12-10 20:06:41  Schritt 26: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_C1.txt
+2026-12-10 20:08:24  Schritt 26: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_C2.txt
+2026-12-10 20:10:07  Schritt 26: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M013_S26_2026-12-10_200458\Messung_M013_S26_S.txt
+2026-12-10 20:10:07  Schritt 26/28 abgeschlossen
+2026-12-10 20:10:07  Schritt 27/28: Solltemperaturen Z1 25 °C, Z2 25 °C
+2026-12-10 20:40:54  Schritt 27: Temperatur stabil (Änderung 0.08 / 0.15 K in 10:00, Abweichung -0.64 / -0.45 K, Wartezeit gesamt 30:47)
+2026-12-10 20:40:54  Schritt 28/28: EIS-Messung alle Zellen + Stack (Messung 14)
+2026-12-10 20:42:37  Schritt 28: EIS Zelle 1 (YF218) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_C1.txt
+2026-12-10 20:44:20  Schritt 28: EIS Zelle 2 (YF299) gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_C2.txt
+2026-12-10 20:46:02  Schritt 28: EIS Stack gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Messung_M014_S28_25C_2026-12-10_204054\Messung_M014_S28_25C_S.txt
+2026-12-10 20:46:02  Schritt 28/28 abgeschlossen
+2026-12-10 20:46:02  Schrittliste abgeschlossen (14 EIS-Messung(en))
+2026-12-10 20:46:03  Zellen werden auf 25 °C temperiert, danach wird die Temperaturregelung ausgeschaltet
+2026-12-10 20:46:03  25 °C erreicht (nach 0:00) - Temperaturregelung ausgeschaltet
+2026-12-10 20:46:03  Ende: Automatik abgeschlossen (14 Messung(en)) - 25 °C erreicht, Temperaturregelung aus
+2026-12-10 20:46:18  Temperaturverlauf gespeichert: C:\Users\trims\TUM\Masterarbeit\Data\EIS-Messdaten\Messung_Automatik_2026-12-10_121015\Temperaturverlauf (.txt, .png, .fig)

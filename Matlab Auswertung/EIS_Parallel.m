@@ -13,7 +13,7 @@ function erg = EIS_Parallel(zellDateien, varargin)
 %   Optional zusaetzlich die Vorhersage der Stackmessung MIT Kontaktierung:
 %   erg = EIS_Parallel(..., 'Kontakte', {kontakt1, kontakt2, ...}, 'Modelle', 'RL_Skin')
 %       je Zelle die Kontaktierungsdatei (Ausgabe von EIS_Kontaktierung) in derselben
-%       Reihenfolge wie die Zellen; Modelle wie bei EIS_Stack_Korrektur ('RL_Skin',
+%       Reihenfolge wie die Zellen; Modelle wie bei EIS_Stack_Korrektur (Standard 'Messdaten'; 'RL_Skin',
 %       'RL_parallel_C', 'RLC_seriell', 'Messdaten'), ein Text fuer alle oder einer je Zelle.
 %       Ergebnis:  Z_Vorhersage = 1 / Summe_k 1/(Z_Zelle,k + Z_Kontakt,k)
 %       Diese Vorhersage laesst sich ohne jede Annahme direkt mit der gemessenen
@@ -31,7 +31,7 @@ function erg = EIS_Parallel(zellDateien, varargin)
     p = inputParser;
     addParameter(p, 'Ausgabe', '', @(s) ischar(s) || isstring(s));
     addParameter(p, 'Kontakte', {});
-    addParameter(p, 'Modelle', 'RL_Skin');
+    addParameter(p, 'Modelle', 'Messdaten');   % Standard: gemessene Kontaktimpedanz direkt
     parse(p, varargin{:});
 
     if nargin < 1 || isempty(zellDateien)
