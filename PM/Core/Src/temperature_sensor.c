@@ -62,6 +62,14 @@
 #define TEMP_OVERSAMPLE            16u     /* ADC conversions averaged per reading (one short burst) */
 #define CAL_OVERSAMPLE             64u     /* ADC conversions averaged per calibration resistor      */
 #define CAL_MIN_SPAN_COUNTS      1000.0f   /* plausibility: counts(1.2k) - counts(1k) must be at least this (nominal ~3530) */
+/* Extra load-free sample periods before the first reference reading. The PID
+ * output is 0 as soon as a recalibration is requested; without these periods the
+ * 1.00 kOhm reference was read 100 .. 200 ms after up to ~0.8 A Peltier current,
+ * and successive calibrations differed by up to ~0.4 K (suspected after-effect of
+ * the load on supply / ground / front-end). Each period extends the current gap
+ * by TEMP_SAMPLE_INTERVAL_MS (thermal path ~15-20 s: negligible for the control).
+ * TUNING: if the calibration steps stay large, increase; 0 = former behaviour. */
+#define CAL_LOAD_FREE_SETTLE_PERIODS  2u
 
 /* PT1000 plausibility: a reading this close to either ADC rail means the
  * front-end is saturated (temperature outside ~-5..54 degC) or the sensor lead is
@@ -151,6 +159,7 @@ typedef enum
 
 static TempState_t state    = TS_CAL_MEASURE_LOW;
 static uint32_t    lastTick = 0u;
+static uint8_t     calSettlePeriods = 0u;   /* remaining load-free periods before the 1.00 kOhm reading */
 
 static uint8_t recalRequested   = 0u;
 static uint8_t calibrationOk    = 0u;   /* result of the last COMPLETED calibration (not cleared while a new one runs) */
@@ -232,12 +241,14 @@ static float ResistanceToTrimmedTemperature(float resistanceOhmValue, float *raw
 /* Connects the 1.00 kOhm reference; the state machine takes it from there.
  * The last PT1000 value (and the result of the previous calibration) stay
  * valid meanwhile, so a recalibration during regulation only pauses the
- * measurement for ~300 ms (the PID controller holds its output for that time). */
+ * measurement for ~300 ms + CAL_LOAD_FREE_SETTLE_PERIODS x 100 ms (the PID controller
+ * holds its output for that time, the output stage is off). */
 static void BeginCalibration(void)
 {
     pt1000FaultCount = 0u;
     pt1000Fault      = 0u;
     SelectChannel(MUX_CAL_LOW);
+    calSettlePeriods = CAL_LOAD_FREE_SETTLE_PERIODS;
     state = TS_CAL_MEASURE_LOW;
 }
 
@@ -365,6 +376,11 @@ void TempSensor_Process(void)
     switch (state)
     {
     case TS_CAL_MEASURE_LOW:
+        if (calSettlePeriods > 0u)
+        {
+            calSettlePeriods--;     /* still load-free settling, see CAL_LOAD_FREE_SETTLE_PERIODS */
+            break;
+        }
         calCountsLow = ReadAveragedCounts(CAL_OVERSAMPLE);
         SelectChannel(MUX_CAL_HIGH);
         state = TS_CAL_MEASURE_HIGH;
