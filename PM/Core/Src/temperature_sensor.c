@@ -60,16 +60,34 @@
 #define TEMP_RELAY_HOLDOFF_MS     150u     /* no ADC reading this long after a relay pulse: the coil pulse
                                             * (50 ms) loads +5VA, which also supplies the front-end */
 #define TEMP_OVERSAMPLE            16u     /* ADC conversions averaged per reading (one short burst) */
-#define CAL_OVERSAMPLE             64u     /* ADC conversions averaged per calibration resistor      */
 #define CAL_MIN_SPAN_COUNTS      1000.0f   /* plausibility: counts(1.2k) - counts(1k) must be at least this (nominal ~3530) */
-/* Extra load-free sample periods before the first reference reading. The PID
- * output is 0 as soon as a recalibration is requested; without these periods the
- * 1.00 kOhm reference was read 100 .. 200 ms after up to ~0.8 A Peltier current,
- * and successive calibrations differed by up to ~0.4 K (suspected after-effect of
- * the load on supply / ground / front-end). Each period extends the current gap
- * by TEMP_SAMPLE_INTERVAL_MS (thermal path ~15-20 s: negligible for the control).
- * TUNING: if the calibration steps stay large, increase; 0 = former behaviour. */
-#define CAL_LOAD_FREE_SETTLE_PERIODS  2u
+
+/* Calibration under load, same scheme as a PT1000 reading.
+ * Formerly the output stage was off during a calibration (~0.3-0.5 s current gap).
+ * Logs (Dec 2026) showed that the PT1000 reading depends on the Peltier current with
+ * a delay of seconds (suspected: the front-end warms up), and a calibration after
+ * minutes at ~0.9 A moved the reading by +0.46 K, one at ~0.45 A back by -0.36 K -
+ * longer load-free waiting did not help. Now each reference is read exactly like the
+ * PT1000 (short PWM pause, TEMP_PWM_PAUSE_SETTLE_US, burst of TEMP_OVERSAMPLE) while
+ * the current keeps flowing, and averaged over CAL_READINGS_PER_REF clock periods
+ * (4 x 16 = 64 conversions as before). The references and the PT1000 are thereby
+ * measured under the same conditions, and the periodic recalibration follows the
+ * drift in small steps instead of one large step. */
+#define CAL_READINGS_PER_REF        4u     /* readings (clock periods) per reference resistor */
+/* Calibrations only while the output stage is idle (no regulation, no manual duty).
+ * Log 2026-12-17 (CAL lines): both reference readings depend on the state of the
+ * output stage - stopped ~355 / ~3857 counts, regulating ~330 / ~3832 counts
+ * (about 0.3 K), while the PT1000 reading shows no step at start, stop or relay
+ * flips. So the references, not the PT1000, are shifted while the stage runs, and
+ * a calibration taken while regulating (e.g. the former "setpoint reached"
+ * recalibration) moved the temperature by ~0.3 K. Calibrations therefore run only
+ * after boot and on request while idle - pid_control.c requests one before every
+ * start of the regulation. A request while the stage runs (should not happen: the
+ * interfaces reject it) is carried out once after the stop (one flag, not counted).
+ * (Hypothesis: the stopped state is the correct one - to be confirmed with an
+ * independent thermometer.) A calibration takes (1 + 2 x CAL_READINGS_PER_REF)
+ * clock periods = 0.9 s plus one period until the first PT1000 value with the new
+ * calibration. */
 
 /* PT1000 plausibility: a reading this close to either ADC rail means the
  * front-end is saturated (temperature outside ~-5..54 degC) or the sensor lead is
@@ -87,8 +105,11 @@
 /* ReadAveragedCounts() drops the highest and the lowest sample, so it needs at least 3.
  * (Preprocessor check instead of C11 _Static_assert: the CubeIDE editor's parser flags
  * _Static_assert as a syntax error, while gcc accepts both.) */
-#if (TEMP_OVERSAMPLE < 3u) || (CAL_OVERSAMPLE < 3u)
-#error "TEMP_OVERSAMPLE and CAL_OVERSAMPLE must be at least 3 (ReadAveragedCounts drops min and max)"
+#if (TEMP_OVERSAMPLE < 3u)
+#error "TEMP_OVERSAMPLE must be at least 3 (ReadAveragedCounts drops min and max)"
+#endif
+#if (CAL_READINGS_PER_REF < 1u)
+#error "CAL_READINGS_PER_REF must be at least 1"
 #endif
 
 /* Piecewise-linear resistance/temperature table, carried over verbatim from
@@ -159,7 +180,11 @@ typedef enum
 
 static TempState_t state    = TS_CAL_MEASURE_LOW;
 static uint32_t    lastTick = 0u;
-static uint8_t     calSettlePeriods = 0u;   /* remaining load-free periods before the 1.00 kOhm reading */
+static uint8_t     ptAfterCalPending = 0u; /* calibration done, first PT1000 value with it not yet measured */
+static float       calSum      = 0.0f; /* sum of the readings of the reference being measured */
+static uint8_t     calReadings = 0u;   /* number of readings in calSum */
+static uint8_t     calDone     = 0u;   /* a calibration finished, not yet reported (diagnostics, uart_comm.c) */
+static float       calLastShiftC = 0.0f; /* temperature step of the last calibration (diagnostics) */
 
 static uint8_t recalRequested   = 0u;
 static uint8_t calibrationOk    = 0u;   /* result of the last COMPLETED calibration (not cleared while a new one runs) */
@@ -241,19 +266,22 @@ static float ResistanceToTrimmedTemperature(float resistanceOhmValue, float *raw
 /* Connects the 1.00 kOhm reference; the state machine takes it from there.
  * The last PT1000 value (and the result of the previous calibration) stay
  * valid meanwhile, so a recalibration during regulation only pauses the
- * measurement for ~300 ms + CAL_LOAD_FREE_SETTLE_PERIODS x 100 ms (the PID controller
- * holds its output for that time, the output stage is off). */
+ * measurement for (1 + 2 x CAL_READINGS_PER_REF) x 100 ms (the PID controller
+ * holds its output for that time, the current keeps flowing). */
 static void BeginCalibration(void)
 {
     pt1000FaultCount = 0u;
     pt1000Fault      = 0u;
     SelectChannel(MUX_CAL_LOW);
-    calSettlePeriods = CAL_LOAD_FREE_SETTLE_PERIODS;
+    calSum      = 0.0f;
+    calReadings = 0u;
     state = TS_CAL_MEASURE_LOW;
 }
 
 static void FinishCalibration(void)
 {
+    calDone       = 1u;
+    calLastShiftC = 0.0f;
     /* Both references must lie inside the ADC range (a reading at a rail means the
      * front-end saturates there - the calibration would then be silently wrong)
      * and be far enough apart. */
@@ -267,8 +295,10 @@ static void FinishCalibration(void)
          * controller uses it to shift its error history (no derivative kick). */
         const float tOld = ResistanceToTrimmedTemperature(CountsToResistance(lastPtCounts), NULL);
         SetMapping(calCountsLow, calCountsHigh, R_CAL_LOW_OHM, R_CAL_HIGH_OHM);
+        calLastShiftC = measurementValid ?
+                        (ResistanceToTrimmedTemperature(CountsToResistance(lastPtCounts), NULL) - tOld) : 0.0f;
         if (measurementValid && (controlSource == TEMP_SOURCE_INTERNAL))
-            calShiftC += ResistanceToTrimmedTemperature(CountsToResistance(lastPtCounts), NULL) - tOld;
+            calShiftC += calLastShiftC;
         calibrationOk = 1u;
     }
     else
@@ -298,17 +328,39 @@ static void BusyWaitUs(uint32_t us)
     }
 }
 
+/* One reading of the connected channel (PT1000 or reference): short PWM pause,
+ * settle, ADC burst, PWM restored - see TEMP_PWM_PAUSE_SETTLE_US. */
+static float ReadPaused(void)
+{
+    float raw;
+
+    PidControl_OutputPause();
+    BusyWaitUs(TEMP_PWM_PAUSE_SETTLE_US);
+    raw = ReadAveragedCounts(TEMP_OVERSAMPLE);
+    PidControl_OutputResume();
+    return raw;
+}
+
+/* One reading of the connected reference; 1 when CAL_READINGS_PER_REF readings are
+ * complete (*countsOut = their mean) */
+static uint8_t AccumulateReference(float *countsOut)
+{
+    calSum += ReadPaused();
+    calReadings++;
+    if (calReadings < CAL_READINGS_PER_REF)
+        return 0u;
+    *countsOut  = calSum / (float)calReadings;
+    calSum      = 0.0f;
+    calReadings = 0u;
+    return 1u;
+}
+
 /* One PT1000 reading: counts -> resistance -> temperature (+ trim). */
 static void MeasurePt1000(void)
 {
     float sum = 0.0f;
     uint8_t i;
-    float raw;
-
-    PidControl_OutputPause();                    /* see TEMP_PWM_PAUSE_SETTLE_US */
-    BusyWaitUs(TEMP_PWM_PAUSE_SETTLE_US);
-    raw = ReadAveragedCounts(TEMP_OVERSAMPLE);
-    PidControl_OutputResume();
+    const float raw = ReadPaused();
 
     if (ptHistoryCount == 0u)
     {
@@ -327,6 +379,7 @@ static void MeasurePt1000(void)
     temperatureC    = ResistanceToTrimmedTemperature(resistanceOhm, &temperatureRawC);
     measurementValid = 1u;
     newSample        = 1u;
+    ptAfterCalPending = 0u;
 
     /* Plausibility check on the raw counts (see file header) */
     if ((raw < TEMP_FAULT_LOW_COUNTS) || (raw > TEMP_FAULT_HIGH_COUNTS))
@@ -376,25 +429,25 @@ void TempSensor_Process(void)
     switch (state)
     {
     case TS_CAL_MEASURE_LOW:
-        if (calSettlePeriods > 0u)
+        if (AccumulateReference(&calCountsLow))
         {
-            calSettlePeriods--;     /* still load-free settling, see CAL_LOAD_FREE_SETTLE_PERIODS */
-            break;
+            SelectChannel(MUX_CAL_HIGH);
+            state = TS_CAL_MEASURE_HIGH;
         }
-        calCountsLow = ReadAveragedCounts(CAL_OVERSAMPLE);
-        SelectChannel(MUX_CAL_HIGH);
-        state = TS_CAL_MEASURE_HIGH;
         break;
 
     case TS_CAL_MEASURE_HIGH:
-        calCountsHigh = ReadAveragedCounts(CAL_OVERSAMPLE);
-        FinishCalibration();
-        SelectChannel(MUX_PT1000);
-        state = TS_RUN;
+        if (AccumulateReference(&calCountsHigh))
+        {
+            FinishCalibration();
+            SelectChannel(MUX_PT1000);
+            ptAfterCalPending = 1u;
+            state = TS_RUN;
+        }
         break;
 
     case TS_RUN:
-        if (recalRequested)
+        if (recalRequested && !PidControl_IsRunning() && !PidControl_IsManual())
         {
             recalRequested = 0u;
             BeginCalibration();
@@ -418,7 +471,7 @@ void TempSensor_Recalibrate(void)
 
 uint8_t TempSensor_IsCalibrating(void)
 {
-    return (recalRequested || state != TS_RUN) ? 1u : 0u;
+    return (recalRequested || state != TS_RUN || ptAfterCalPending) ? 1u : 0u;
 }
 
 void TempSensor_RelaySwitched(void)
@@ -504,6 +557,23 @@ void TempSensor_SetTrim(float offsetDegC, float slope)
 {
     trimOffsetC = offsetDegC;
     trimSlope   = slope;
+}
+
+uint8_t TempSensor_ConsumeCalibrationDone(void)
+{
+    const uint8_t flag = calDone;
+    calDone = 0u;
+    return flag;
+}
+
+float TempSensor_GetLastCalibrationShift(void)
+{
+    return calLastShiftC;
+}
+
+float TempSensor_GetPtCounts(void)
+{
+    return lastPtCounts;
 }
 
 uint16_t TempSensor_GetCalCountsLow(void)

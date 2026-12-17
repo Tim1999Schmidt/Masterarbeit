@@ -26,6 +26,8 @@
 #define TX_BUF_SIZE         256u      /* power of two; a "status" reply is ~170 bytes */
 #define LINE_MAX             24u
 #define LOG_MIN_PERIOD_MS   100u      /* = temperature measurement interval */
+#define CAL_COUNTS_DECIMALS   1u      /* "CAL;" line: PT1000 counts */
+#define CAL_SHIFT_DECIMALS    3u      /* "CAL;" line: calibration step in degC */
 #define GAIN_MAX         65.535f      /* same range as the I2C registers (uint16 x 1000) */
 #define NUM_GAINS             3u      /* kp, ki, kd */
 #define PERCENT_PER_UNIT    100.0f    /* duty cycle printed in % */
@@ -286,7 +288,9 @@ static void ProcessLine(char *cmd)
     if (strcmp(cmd, "clear") == 0)        { PidControl_ClearError(); Put("OK\r\n"); return; }
     if (strcmp(cmd, "recal") == 0)
     {
-        if (PidControl_IsRunning()) { Put("ERR running\r\n"); return; }
+        /* only while idle: while the output stage runs the reference readings
+         * are shifted (temperature_sensor.c) */
+        if (PidControl_IsRunning() || PidControl_IsManual()) { Put("ERR running\r\n"); return; }
         TempSensor_Recalibrate();
         Put("OK\r\n");
         return;
@@ -421,6 +425,19 @@ void UartComm_Update(void)
     {
         logLastTick = HAL_GetTick();
         PrintLogLine();
+    }
+
+    /* every finished calibration while logging:
+     * CAL;ms;counts 1.00k;counts 1.20k;PT1000 counts;step degC */
+    if (TempSensor_ConsumeCalibrationDone() && logPeriodMs != 0u)
+    {
+        Put("CAL;");
+        PutUInt(HAL_GetTick());
+        PutChar(';'); PutUInt(TempSensor_GetCalCountsLow());
+        PutChar(';'); PutUInt(TempSensor_GetCalCountsHigh());
+        PutChar(';'); PutFixed(TempSensor_GetPtCounts(), CAL_COUNTS_DECIMALS);
+        PutChar(';'); PutFixed(TempSensor_GetLastCalibrationShift(), CAL_SHIFT_DECIMALS);
+        Put("\r\n");
     }
 }
 

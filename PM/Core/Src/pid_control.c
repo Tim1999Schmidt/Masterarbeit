@@ -203,12 +203,11 @@ static float err = 0.0f, errStart = 0.0f;
 static float errHistory[ERR_HISTORY_LEN];
 static uint8_t tempUpdatedFlag = 0;
 static uint8_t keepIntegratorOnUpdate = 0;  /* set with tempUpdatedFlag: small setpoint step, keep I_val */
-static uint8_t reachedRecalDone = 0;
 /* temperature once per second over PID_STALL_WINDOW_S, for the stall check */
 static float   stallTempHistory[PID_STALL_WINDOW_S + 1u];
 static uint8_t stallIndex = 0;       /* next slot to write */
 static uint8_t stallCount = 0;       /* valid entries */
-static uint8_t stallSubsample = 0;   /* PID cycles since the last entry */  /* the "setpoint reached" recalibration has been requested for this setpoint */
+static uint8_t stallSubsample = 0;   /* PID cycles since the last entry */
 static PidControl_Error_t lastError = PID_ERROR_NONE;
 
 /* ---- Driver / actuation state --------------------------------------------- */
@@ -273,12 +272,6 @@ static void PwmOff(void)
 {
     dutyCycle = 0.0f;
     outputFineCounts = 0u;
-    PwmWriteFine(0u);
-}
-
-/* Output stage off without losing dutyCycle (calibration pause, manual mode) */
-static void PwmPause(void)
-{
     PwmWriteFine(0u);
 }
 
@@ -440,11 +433,8 @@ static void ManualStep(void)
         EnterDriverError(PID_ERROR_RUNTIME_OVERCURRENT);
         return;
     }
-    /* no load current while the temperature front-end calibrates */
-    if (TempSensor_IsCalibrating())
-        PwmPause();
-    else
-        SetPwmDutyCycle(dutyCycle);
+    /* the temperature front-end calibrates under load (temperature_sensor.c) */
+    SetPwmDutyCycle(dutyCycle);
 }
 
 static void DriverStep(void)
@@ -568,9 +558,9 @@ static void DriverStep(void)
             }
 
             /* PWM at 0 while the relay switches (contacts must never make or
-             * break under load) and while the temperature front-end
-             * calibrates (its reference readings are falsified by load current) */
-            currentControl = (relayActuatedCooldownCounter > 0 || TempSensor_IsCalibrating()) ? 0.0f : pidOut;
+             * break under load). The temperature front-end calibrates under
+             * load (same scheme as a PT1000 reading, temperature_sensor.c). */
+            currentControl = (relayActuatedCooldownCounter > 0) ? 0.0f : pidOut;
             if (driverDirection == PID_DIRECTION_HEATING)
             {
                 if (currentControl > currentLimit) currentControl = currentLimit;
@@ -668,10 +658,11 @@ static void PidStep(void)
             err = T_SET - TempSensor_GetControlTemperature();
         }
 
-        /* A start request waits until the temperature measurement is valid
-         * (calibration of the analog front-end right after boot takes ~300 ms),
-         * so errStart / the sanity check are never based on a bogus 0 degC. */
-        if (startRequested && TempSensor_IsReady())
+        /* A start request waits until the temperature measurement is valid and
+         * the calibration requested by PidControl_Start() is done (first PT1000
+         * value with it measured), so errStart / the sanity check are based on
+         * the new calibration. */
+        if (startRequested && TempSensor_IsReady() && !TempSensor_IsCalibrating())
         {
             /* The error above is only refreshed on the 100 ms measurement clock. A
              * setpoint sent right before the start (Automatik: PMSET directly followed
@@ -694,7 +685,6 @@ static void PidStep(void)
             tempUpdatedFlag = 0;
             pidOut = 0.0f;          /* no stale output from a previous run */
             P_val = I_val = D_val = 0.0f;
-            reachedRecalDone = 0;
             stallCount = 0;
             stallIndex = 0;
             stallSubsample = 0;
@@ -772,17 +762,9 @@ static void PidStep(void)
             break;
         }
 
-        /* Setpoint reached for the first time (the error changed its sign
-         * since the start / the last setpoint change): recalibrate the
-         * front-end once, at the operating point (load-free, see
-         * TempSensor_IsCalibrating()). */
-        if (!reachedRecalDone &&
-            ((errStart >= 0.0f && err <= 0.0f) || (errStart <= 0.0f && err >= 0.0f)))
-        {
-            reachedRecalDone = 1;
-            if (TempSensor_GetSource() == TEMP_SOURCE_INTERNAL)
-                TempSensor_Recalibrate();
-        }
+        /* (No recalibration when the setpoint is reached any more: while the
+         * output stage runs, the reference readings are shifted by ~0.3 K and
+         * the calibration caused the temperature step - see temperature_sensor.c.) */
 
         P_val = kp * err;
         D_val += PID_D_FILTER_COEF * (kd * WeightedDerivative() - D_val);   /* filtered, see PID_D_FILTER_TAU_S */
@@ -918,7 +900,14 @@ void PidControl_Process(void)
 void PidControl_Start(void)
 {
     if (pidState == PID_STATE_OFF && !manualActive)
+    {
+        /* Calibrate the temperature front-end before every start, while the
+         * output stage is still idle (only then are the reference readings
+         * correct, see temperature_sensor.c); the start waits for it. */
+        if (!startRequested && TempSensor_GetSource() == TEMP_SOURCE_INTERNAL)
+            TempSensor_Recalibrate();
         startRequested = 1;
+    }
 }
 
 uint8_t PidControl_SetManualDuty(float percent)
@@ -1029,12 +1018,6 @@ void PidControl_SetSetpoint(float tSetDegC)
     }
     T_SET = tSetDegC;
     tempUpdatedFlag = 1;
-
-    /* New setpoint: recalibrate the temperature front-end (drift since the last
-     * calibration) and arm the "setpoint reached" recalibration again. */
-    reachedRecalDone = 0;
-    if (TempSensor_GetSource() == TEMP_SOURCE_INTERNAL)
-        TempSensor_Recalibrate();
 }
 
 float PidControl_GetSetpoint(void) { return T_SET; }

@@ -10,7 +10,7 @@
  * by default the onboard PT1000). Both interfaces act on the same modules, so a
  * value set over UART is also what the master reads over I2C, and vice versa.
  * The same rules apply: T_SET 0..50 degC, I_LIMIT 0.5..3.0 A and only while
- * stopped, recalibration only while stopped.
+ * stopped, recalibration only while stopped (no regulation, no manual duty).
  *
  * Terminal settings: 115200 baud, 8N1, no flow control (USART1 in PM.ioc).
  * Lines end with CR and/or LF (max. 24 characters). The PM does not echo -
@@ -26,7 +26,9 @@
  *   tset [degC]         set / show setpoint (0..50)
  *   ilim [A]            set / show current limit (0.5..3.0, default 3.0, only while stopped)
  *   kp | ki | kd [val]  set / show PID gain (0..65.535, same range as over I2C)
- *   log [ms]            periodic CSV line every ms (>= 100), 0 = off
+ *   log [ms]            periodic CSV line every ms (>= 100), 0 = off; while logging,
+ *                       every finished calibration adds a line
+ *                       CAL;ms;counts 1.00k;counts 1.20k;PT1000 counts;step degC
  *   duty [percent]      bring-up test: fixed duty cycle without regulation
  *                       (max. 95 %, current still supervised);
  *                       positive = heating, negative = cooling (e.g.

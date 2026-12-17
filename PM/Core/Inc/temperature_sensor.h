@@ -42,21 +42,23 @@
  * table in 10 K steps (values from the PT1000 sensor data sheet, see
  * temperature_sensor.c). The calibration runs on the
  * same fixed 100 ms clock, right after TempSensor_Init() and on request
- * (TempSensor_Recalibrate(); the PID controller requests one whenever the
- * setpoint changes and once when the temperature first reaches the setpoint,
- * to remove drift of the front-end). Load current falsifies the calibration
- * readings, so the output stage is off while TempSensor_IsCalibrating():
+ * (TempSensor_Recalibrate(); the PID controller requests one before every start
+ * of the regulation) - but only while the output stage is idle (no regulation, no
+ * manual duty): while it runs, the reference readings are shifted by ~0.3 K (see
+ * CAL_READINGS_PER_REF in temperature_sensor.c). The
+ * references are read like the PT1000 (short PWM pause, burst), each averaged
+ * over CAL_READINGS_PER_REF (n) periods:
  *
- *      tick 0: connect the 1.00 kOhm reference (done in Init / on request)
- *      tick 1: measure it,            connect the 1.20 kOhm reference
- *      tick 2: measure it, calibrate, connect the PT1000 again
- *      tick 3: first PT1000 reading -> TempSensor_IsReady() = 1
+ *      tick 0:       connect the 1.00 kOhm reference (done in Init / on request)
+ *      tick 1..n:    read it,                       then connect the 1.20 kOhm reference
+ *      tick n+1..2n: read it, calibrate,             then connect the PT1000 again
+ *      tick 2n+1:    first PT1000 reading -> TempSensor_IsReady() = 1
  *
- * So a calibration takes ~300 ms. During a REcalibration the last PT1000 value
- * stays valid (held) and no new sample is delivered, so a running PID
- * controller simply holds its output for that time. (The one interval between connecting a
- * reference and measuring it is just a consequence of the fixed clock, not a
- * separate settling timer.)
+ * So a calibration takes (2n + 1) x 100 ms (n = 4: 0.9 s). During a
+ * REcalibration the last PT1000 value stays valid (held) and no new sample is
+ * delivered, so a running PID controller simply holds its output for that time.
+ * (The one interval between connecting a reference and reading it is the
+ * settling time of the multiplexer.)
  *
  * Measuring range: ~ -5 ... ~55 degC (usable setpoints 0 ... 50 degC). Beyond
  * that the front-end output saturates at 0 V / 3.3 V and the reading is no
@@ -106,10 +108,10 @@ void TempSensor_Process(void);
  * is reported through TempSensor_ConsumeCalibrationShift(). */
 void TempSensor_Recalibrate(void);
 
-/* 1 from the recalibration request until the calibration is finished
- * (~300-400 ms). The output stage must be off meanwhile: load current
- * falsifies the calibration readings. pid_control.c pauses the PWM while this
- * returns 1 (regulation and manual mode). */
+/* 1 from the recalibration request until the first PT1000 value with the new
+ * calibration ((2 x CAL_READINGS_PER_REF + 2) x 100 ms). pid_control.c delays the
+ * start of the regulation while this returns 1, so every regulation starts with a
+ * fresh calibration and a temperature measured with it. */
 uint8_t TempSensor_IsCalibrating(void);
 
 /* To be called whenever the Peltier relay K1 is pulsed (pid_control.c): the
@@ -161,6 +163,15 @@ void TempSensor_SetTrim(float offsetDegC, float slope);
  * front-end (see above): about 360 and about 3910. */
 uint16_t TempSensor_GetCalCountsLow(void);   /* 1.00 kOhm reference (CH3) */
 uint16_t TempSensor_GetCalCountsHigh(void);  /* 1.20 kOhm reference (CH2) */
+
+/* Diagnostics of the calibration (UART "CAL;" line, uart_comm.c):
+ * 1 once after every finished calibration (also a failed one), then 0. */
+uint8_t TempSensor_ConsumeCalibrationDone(void);
+/* temperature step (degC) the last calibration caused on the last PT1000 value
+ * (0 if it failed / no PT1000 value yet) */
+float TempSensor_GetLastCalibrationShift(void);
+/* averaged raw ADC counts of the PT1000 (moving average) */
+float TempSensor_GetPtCounts(void);
 
 #ifdef __cplusplus
 }

@@ -43,8 +43,8 @@
  *                                  Only selects the controller's input - NOT the SEL multiplexer
  *                                  (PT1000 / calibration resistors), which the firmware drives itself.
  *   0x04  T_SET        RW  int16   deg C x100, clamped to 0..5000 (0..50 degC; reads back the value in effect).
- *                                  Each new value triggers a recalibration of the PT1000 front-end
- *                                  (~300 ms, PID output held), another one follows when it is reached
+ *                                  (The PT1000 front-end is recalibrated before every start - bit0 of
+ *                                  CONTROL - while the output stage is idle; the start waits ~1 s for it.)
  *   0x06  T_EXT        RW  int16   deg C x100 (used while TEMP_SOURCE = 0). Must be rewritten
  *                                  periodically (also if unchanged): not written for
  *                                  EXT_TEMP_TIMEOUT_MS (temperature_sensor.c, 2 s) -> error 5
