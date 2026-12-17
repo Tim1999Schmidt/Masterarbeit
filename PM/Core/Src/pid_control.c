@@ -673,6 +673,22 @@ static void PidStep(void)
          * so errStart / the sanity check are never based on a bogus 0 degC. */
         if (startRequested && TempSensor_IsReady())
         {
+            /* The error above is only refreshed on the 100 ms measurement clock. A
+             * setpoint sent right before the start (Automatik: PMSET directly followed
+             * by PMSTART) is not in it yet, and the start clears tempUpdatedFlag: errStart
+             * would keep the old setpoint and the sanity check would trip as soon as the
+             * error to the new setpoint exceeds the old one by SANITY_ERR_GROWTH_K
+             * (error 3 right after the start). Recompute the error with the current
+             * setpoint and shift the history by the same step (as for a recalibration),
+             * so the derivative sees no jump either. */
+            {
+                const float errNow = T_SET - TempSensor_GetControlTemperature();
+                const float shift  = errNow - err;
+                uint8_t i;
+                for (i = 0; i < ERR_HISTORY_LEN; i++)
+                    errHistory[i] += shift;
+                err = errNow;
+            }
             startRequested = 0;
             errStart = err;
             tempUpdatedFlag = 0;

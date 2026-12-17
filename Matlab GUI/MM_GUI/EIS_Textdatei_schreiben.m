@@ -9,9 +9,11 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
 %   targetLabel : Bezeichnung des Messobjekts, z. B. 'Zelle 1 (Zelle_A)' oder 'Stack'
 %
 % Ordner : <Zielordner>/<Dateiname>_<Zeitstempel>/  (ein Ordner je Messauftrag)
-% Datei  : <Dateiname>_<Ziel>.txt  und  <Dateiname>_<Ziel>_Komma.txt (Dezimalkomma),
-%          Einzelzelle an der Rail: <Dateiname>_<Ziel>_Rail.txt; mit setpoints zusaetzlich
-%          _25C (alle gemessenen Zellen gleich) bzw. _Z1-25C_Z2-35C (Stack, verschiedene Sollwerte)
+% Datei  : <Dateiname>[_<T Soll>]_<Ziel>[_Rail].txt  und  ..._Komma.txt (Dezimalkomma)
+%          <T Soll> nur mit setpoints: _25C (alle gemessenen Zellen gleich) bzw. _Z1-25C_Z2-35C
+%          (Stack, verschiedene Sollwerte). Die Temperatur steht vor dem Ziel, damit Stackmessungen
+%          immer auf _S.txt enden (EIS_Stackmessungen_suchen).
+%          Beispiel: Rampe_M002_S04_Z1-35C_Z2-35_5C_S.txt, Rampe_M002_S04_35C_C1.txt
 % Aufbau wie bei der Zellhalter-GUI: Kopfzeilen mit '#', dann Spalten
 % freq/Hz, Re(Z)/Ohm, Im(Z)/Ohm.
 
@@ -26,17 +28,18 @@ function fullFilePath = EIS_Textdatei_schreiben(m, jobInfo, targetLabel)
     if ~exist(folder, 'dir')
         mkdir(folder);
     end
-    baseName = sprintf('%s_%s', jobInfo.baseName, m.target);
-    if onRail
-        baseName = [baseName RAIL_SUFFIX];
-    end
     measured = measuredCells(m.target, onRail, jobInfo.settings);
     spText = '';
+    spSuffix = '';                                   % Solltemperatur(en) im Dateinamen, vor dem Ziel
     if isfield(jobInfo, 'setpoints') && ~isempty(jobInfo.setpoints) && ~isempty(measured) && ...
             all(measured <= numel(jobInfo.setpoints)) && ~any(isnan(jobInfo.setpoints(measured)))
         sp = jobInfo.setpoints(measured);
-        baseName = [baseName setpointSuffix(measured, sp)];
+        spSuffix = setpointSuffix(measured, sp);
         spText = strjoin(arrayfun(@(k, t) sprintf('Zelle %d = %g °C', k, t), measured, sp, 'UniformOutput', false), ', ');
+    end
+    baseName = sprintf('%s%s_%s', jobInfo.baseName, spSuffix, m.target);
+    if onRail
+        baseName = [baseName RAIL_SUFFIX];
     end
     fullFilePath = fullfile(folder, [baseName '.txt']);
 
