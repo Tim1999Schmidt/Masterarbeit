@@ -114,6 +114,17 @@ typedef char pwm_dither_steps_power_of_two[((PWM_DITHER_STEPS & (PWM_DITHER_STEP
  * ~18 K/A, ~15 s lag (simulated: < 0.1 K overshoot for 20->25, 25->50 and
  * 25->10 degC with the default gains). */
 #define PID_I_BAND_K                    1.0f
+/* Setpoint change: the integrator holds the current needed to keep the temperature
+ * (heat flow to/from the ambient). It is kept for small setpoint steps up to this
+ * size, so a 0.5 K step does not drop that current: with a reset only kp * 0.5 K
+ * (~0.35 A) remained of ~0.8 A at 35 degC, the temperature first fell ~0.3 K and
+ * overshot ~0.3 K afterwards (logged on PM 2, 2026-12-16). Larger steps reset it
+ * as before: there the integrator is frozen outside PID_I_BAND_K anyway, and in
+ * the simulation keeping it on 1..3 K steps raised the overshoot to ~1 K.
+ * Simulated (plants 300..450 s, 20..30 s lag): 0.5 K steps without the dip,
+ * settling ~1-2 min faster, overshoot 0.16..0.38 K instead of 0.03..0.21 K;
+ * heating <-> cooling and large steps unchanged. */
+#define PID_I_KEEP_MAX_STEP_K           PID_I_BAND_K
 #define PID_STALL_WINDOW_S              30u
 #define PID_STALL_RATE_K_PER_S         (0.2f / 60.0f)   /* 0.2 K/min (15 s / 0.5 K/min was tried: more oscillation) */
 
@@ -191,6 +202,7 @@ static float pidOut = 0.0f;
 static float err = 0.0f, errStart = 0.0f;
 static float errHistory[ERR_HISTORY_LEN];
 static uint8_t tempUpdatedFlag = 0;
+static uint8_t keepIntegratorOnUpdate = 0;  /* set with tempUpdatedFlag: small setpoint step, keep I_val */
 static uint8_t reachedRecalDone = 0;
 /* temperature once per second over PID_STALL_WINDOW_S, for the stall check */
 static float   stallTempHistory[PID_STALL_WINDOW_S + 1u];
@@ -726,7 +738,15 @@ static void PidStep(void)
         if (tempUpdatedFlag)
         {
             errStart = err;
-            I_val = 0.0f;
+            if (!keepIntegratorOnUpdate)
+                I_val = 0.0f;           /* large step, see PID_I_KEEP_MAX_STEP_K */
+            /* Restart the stall check: before the step the temperature stood
+             * still, so the old history would report "stalled" right after the
+             * step and release the integrator during the approach (windup,
+             * simulated overshoot ~1-2 K on 2-3 K steps). */
+            stallCount = 0;
+            stallIndex = 0;
+            stallSubsample = 0;
             tempUpdatedFlag = 0;
         }
         else if ((errStart > 0.0f && err > (errStart + SANITY_ERR_GROWTH_K)) || (errStart <= 0.0f && err < (errStart - SANITY_ERR_GROWTH_K)))
@@ -985,6 +1005,12 @@ void PidControl_SetSetpoint(float tSetDegC)
     if (tSetDegC > PID_TSET_MAX_DEGC) tSetDegC = PID_TSET_MAX_DEGC;
     if (tSetDegC == T_SET)
         return;                 /* unchanged (e.g. written again): nothing to do */
+    {
+        const float step = (tSetDegC > T_SET) ? (tSetDegC - T_SET) : (T_SET - tSetDegC);
+        /* several changes before the next PID cycle: keep only if all were small */
+        keepIntegratorOnUpdate = ((step <= PID_I_KEEP_MAX_STEP_K) &&
+                                  (!tempUpdatedFlag || keepIntegratorOnUpdate)) ? 1u : 0u;
+    }
     T_SET = tSetDegC;
     tempUpdatedFlag = 1;
 

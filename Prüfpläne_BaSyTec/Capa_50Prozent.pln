@@ -49,7 +49,7 @@ Wh-Discharge
 2 4 
 3 4 Charge
 4 4 I=I_C3
-5 4 U>4195mV&t>1s
+5 4 U>4200mV&t>1s
 6 4 
 7 4 t=1s
 8 4 
@@ -57,7 +57,7 @@ Wh-Discharge
 1 5     
 2 5 
 3 5 Charge
-4 5 U=4195mVþýI=I_C3
+4 5 U=4200mVþýI=I_C3
 5 5 I<50mA&t>1s
 6 5 
 7 5 t=1s
@@ -76,7 +76,7 @@ Wh-Discharge
 2 7 CAPA_CC
 3 7 Discharge
 4 7 I=I_D3
-5 7 U<2505mV&t>1s
+5 7 U<2500mV&t>1s
 6 7 
 7 7 t=1s
 8 7 
@@ -84,7 +84,7 @@ Wh-Discharge
 1 8     
 2 8 CAPA_CV
 3 8 Discharge
-4 8 U=2505mVþýI=I_D3
+4 8 U=2500mVþýI=I_D3
 5 8 I>-50mA&t>1s
 6 8 
 7 8 t=1s

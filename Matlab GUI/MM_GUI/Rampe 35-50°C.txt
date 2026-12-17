@@ -1,0 +1,63 @@
+# Schrittliste der Automatik (ein Schritt je Zeile)
+1. Temperatur: alle = 35
+2. EIS: Stack
+3. Temperatur: Zelle 1 = 35, Zelle 2 = 35.5
+4. EIS: Stack
+5. Temperatur: Zelle 1 = 35, Zelle 2 = 36
+6. EIS: Stack
+7. Temperatur: Zelle 1 = 35, Zelle 2 = 36.5
+8. EIS: Stack
+9. Temperatur: Zelle 1 = 35, Zelle 2 = 37
+10. EIS: Stack
+11. Temperatur: Zelle 1 = 35, Zelle 2 = 37.5
+12. EIS: Stack
+13. Temperatur: Zelle 1 = 35, Zelle 2 = 38
+14. EIS: Stack
+15. Temperatur: Zelle 1 = 35, Zelle 2 = 38.5
+16. EIS: Stack
+17. Temperatur: Zelle 1 = 35, Zelle 2 = 39
+18. EIS: Stack
+19. Temperatur: Zelle 1 = 35, Zelle 2 = 39.5
+20. EIS: Stack
+21. Temperatur: Zelle 1 = 35, Zelle 2 = 40
+22. EIS: Stack
+23. Temperatur: Zelle 1 = 35, Zelle 2 = 40.5
+24. EIS: Stack
+25. Temperatur: Zelle 1 = 35, Zelle 2 = 41
+26. EIS: Stack
+27. Temperatur: Zelle 1 = 35, Zelle 2 = 41.5
+28. EIS: Stack
+29. Temperatur: Zelle 1 = 35, Zelle 2 = 42
+30. EIS: Stack
+31. Temperatur: Zelle 1 = 35, Zelle 2 = 42.5
+32. EIS: Stack
+33. Temperatur: Zelle 1 = 35, Zelle 2 = 43
+34. EIS: Stack
+35. Temperatur: Zelle 1 = 35, Zelle 2 = 43.5
+36. EIS: Stack
+37. Temperatur: Zelle 1 = 35, Zelle 2 = 44
+38. EIS: Stack
+39. Temperatur: Zelle 1 = 35, Zelle 2 = 44.5
+40. EIS: Stack
+41. Temperatur: Zelle 1 = 35, Zelle 2 = 45
+42. EIS: Stack
+43. Temperatur: Zelle 1 = 35, Zelle 2 = 45.5
+44. EIS: Stack
+45. Temperatur: Zelle 1 = 35, Zelle 2 = 46
+46. EIS: Stack
+47. Temperatur: Zelle 1 = 35, Zelle 2 = 46.5
+48. EIS: Stack
+49. Temperatur: Zelle 1 = 35, Zelle 2 = 47
+50. EIS: Stack
+51. Temperatur: Zelle 1 = 35, Zelle 2 = 47.5
+52. EIS: Stack
+53. Temperatur: Zelle 1 = 35, Zelle 2 = 48
+54. EIS: Stack
+55. Temperatur: Zelle 1 = 35, Zelle 2 = 48.5
+56. EIS: Stack
+57. Temperatur: Zelle 1 = 35, Zelle 2 = 49
+58. EIS: Stack
+59. Temperatur: Zelle 1 = 35, Zelle 2 = 49.5
+60. EIS: Stack
+61. Temperatur: Zelle 1 = 35, Zelle 2 = 50
+62. EIS: Stack

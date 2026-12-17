@@ -31,7 +31,7 @@ Wh-Discharge
 2 2 
 3 2 Charge
 4 2 I=2.25A
-5 2 U>3715mV&t>1s
+5 2 U>3730mV&t>1s
 6 2 
 7 2 t=1s
 8 2 
@@ -39,7 +39,7 @@ Wh-Discharge
 1 3     
 2 3 
 3 3 Charge
-4 3 U=3715mVþýI=2.25A
+4 3 U=3730mVþýI=2.25A
 5 3 I<50mA&t>1s
 6 3 
 7 3 t=1s
@@ -49,7 +49,7 @@ Wh-Discharge
 2 4 
 3 4 Discharge
 4 4 I=-2.25A
-5 4 U<3715mV&t>1s
+5 4 U<3730mV&t>1s
 6 4 
 7 4 t=1s
 8 4 
@@ -57,7 +57,7 @@ Wh-Discharge
 1 5     
 2 5 
 3 5 Discharge
-4 5 U=3715mVþýI=-2.25A
+4 5 U=3730mVþýI=-2.25A
 5 5 I>-50mA&t>1s
 6 5 
 7 5 t=1s
